@@ -142,9 +142,17 @@ body {
 #sidebar .side-menu.top li.active a {
 	color: var(--blue);
 }
-#sidebar.hide .side-menu li a {
-	width: calc(48px - (4px * 2));
-	transition: width .3s ease;
+#sidebar.hide .side-menu.top li a {
+  width: calc(48px - (4px * 2));
+  transition: width .3s ease;
+  transform: translateX(-32px); /* This shifts the icons slightly left */
+}
+
+/* Keep the bottom items (Settings, Logout) unchanged */
+#sidebar.hide .side-menu.bottom li a {
+  width: calc(48px - (4px * 2));
+  transition: width .3s ease;
+  transform: translateX(0); /* No shift for bottom items */
 }
 #sidebar .side-menu li a.logout {
 	color: var(--red);
