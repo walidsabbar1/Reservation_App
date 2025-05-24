@@ -146,16 +146,21 @@ function App() {
   };
 
   const handleAdminLogin = async (credentials) => {
-    try {
-      const response = await API.post('/admin/login', credentials);
+  try {
+    const response = await API.post('/admin/login', credentials);
+    
+    // Make sure this matches your API response structure
+    if (response.data && response.data.token) {
       localStorage.setItem('adminToken', response.data.token);
-      setAdmin(response.data.admin);
+      setAdmin(response.data.admin || response.data.user); // Some APIs return 'user' instead of 'admin'
       return true;
-    } catch (error) {
-      console.error('Admin login error:', error);
-      return false;
     }
-  };
+    return false;
+  } catch (error) {
+    console.error('Admin login error:', error.response?.data || error.message);
+    return false;
+  }
+};
 
   const handleLogout = async () => {
     try {
@@ -521,7 +526,7 @@ function ProtectedRoute({ children, user, admin, requiredRole }) {
   }, [user, admin, requiredRole, navigate, location]);
 
   if ((requiredRole === 'admin' && !admin) || (requiredRole !== 'admin' && !user)) {
-    return null; // or loading spinner
+    return null; 
   }
 
   return children;
