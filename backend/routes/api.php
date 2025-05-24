@@ -129,10 +129,17 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 ## end khadija code :
 
 ## imad code :
+use App\Http\Controllers\AuthController;
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 
 
-
-
+Route::middleware('auth:sanctum')->get('/verify-token', function (Request $request) {
+    return response()->json([
+        'user' => $request->user(),
+        'valid' => true
+    ]);
+});
 
 
 
