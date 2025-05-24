@@ -1,7 +1,7 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+
 import { useState, useEffect } from "react"; import { useNavigate } from "react-router-dom";
 import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
-import { useState } from "react";
+
 import { Header } from "./layout/Header";
 import { Footer } from "./layout/Footer";
 import Home from "./pages/Home"; import API from "./components/Api";
@@ -107,9 +107,40 @@ import Testadmin from "./pages/Testadmin";
 
 
 
-function AppContent({ user, setUser }) {
+function AppContent({  user, setUser, setToken}) {
   const location = useLocation();
   const hideLayout = location.pathname.startsWith("/admin");
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+  try {
+    const userToken = localStorage.getItem('userToken');
+    const adminToken = localStorage.getItem('adminToken');
+    const token = userToken || adminToken;
+
+    if (token) {
+      await API.post('/logout', {}, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+    }
+    localStorage.removeItem('userToken');
+    localStorage.removeItem('adminToken');
+    setUser(null);
+    setToken(null);
+  
+    navigate('/login');
+    
+  } catch (err) {
+    console.error('Logout error:', err);
+    localStorage.removeItem('userToken');
+    localStorage.removeItem('adminToken');
+    setUser(null);
+    setToken(null);
+    navigate('/login');
+  }
+};
   
   
   
@@ -144,15 +175,28 @@ function AppContent({ user, setUser }) {
   
   
   
-  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   
   
   
   return (
     <>
-      {!hideLayout && <Header user={user} />}
+      {!hideLayout && <Header user={user} onLogout={handleLogout}  />}
       <Routes>
-      {/* // imad code 155 */}
+      {/* // imad code 199 */}
           <Route path="/" element={<Home />} />
           <Route path="/register" element={<Register />} />
           <Route path="/login" element={<Login setUser={setUser} setToken={setToken} />} />
@@ -176,13 +220,13 @@ function AppContent({ user, setUser }) {
                                            
                                            
                                            
-        {/* // end imad code 179*/}                                   
-        {/* // khadija code 180*/}
+        {/* // end imad code 223*/}                                   
+        {/* // khadija code 224*/}
         <Route path="/admin" element={<AdminDashboard />}>
-<Route index element={<AdminHome />} />
-<Route path="/admin/users" element={<AdminUsers />} />
-<Route path="/admin/admins" element={<AdminAdmins />} />          
-</Route>          
+            <Route index element={<AdminHome />} />
+            <Route path="/admin/users" element={<AdminUsers />} />
+            <Route path="/admin/admins" element={<AdminAdmins />} />          
+        </Route>          
           
           
           
@@ -211,8 +255,8 @@ function AppContent({ user, setUser }) {
           
           
           
-      {/* // end khadija code 214*/}
-      {/* // walid code 215*/}
+      {/* // end khadija code 258*/}
+      {/* // walid code 259*/}
 
 
 
@@ -236,7 +280,7 @@ function AppContent({ user, setUser }) {
 
 
 
-      {/* // end walid code 239*/}
+      {/* // end walid code 283*/}
       </Routes>
       {!hideLayout && <Footer />}
     </>
@@ -246,45 +290,29 @@ function AppContent({ user, setUser }) {
 export default function App() {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);
+  const [authChecked, setAuthChecked] = useState(false); 
 
-   const handleLogout = async () => {
-  try {
-    const token = localStorage.getItem('userToken') || localStorage.getItem('adminToken');
-    if (token) {
-      await API.post('/logout', {}, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-    }
-    
-    localStorage.removeItem('userToken');
-    localStorage.removeItem('adminToken');
-    setUser(null);
-    setToken(null);
-  } catch (err) {
-    console.error('Logout error:', err);
-  }
-};
- useEffect(() => {
+  useEffect(() => {
     const checkAuth = async () => {
-      const userToken = localStorage.getItem('userToken');
-      const adminToken = localStorage.getItem('adminToken');
-      
-      if (userToken || adminToken) {
-        try {
+      try {
+        const userToken = localStorage.getItem('userToken');
+        const adminToken = localStorage.getItem('adminToken');
+        const token = userToken || adminToken;
+
+        if (token) {
           const response = await API.get('/user', {
-            headers: {
-              Authorization: `Bearer ${userToken || adminToken}`
-            }
+            headers: { Authorization: `Bearer ${token}` }
           });
+          
           setUser(response.data);
-          setToken(userToken || adminToken);
-        } catch (error) {
-          console.error("Session validation failed:", error);
-          localStorage.removeItem('userToken');
-          localStorage.removeItem('adminToken');
+          setToken(token);
         }
+      } catch (error) {
+        console.error("Auth check failed:", error);
+        localStorage.removeItem('userToken');
+        localStorage.removeItem('adminToken');
+      } finally {
+        setAuthChecked(true); 
       }
     };
 
@@ -295,7 +323,9 @@ export default function App() {
 
   return (
     <Router>
-      <AppContent user={user} setUser={setUser} />
+      <AppContent user={user}
+  setUser={setUser}
+  setToken={setToken}/>
 
     </Router>
 
@@ -312,54 +342,41 @@ export default function App() {
 
 const ProtectedRoute = ({ children, required }) => {
   const navigate = useNavigate();
-  const [isAuthenticated, setIsAuthenticated] = useState(null);
-  const [userType, setUserType] = useState(null);
+  const [authStatus, setAuthStatus] = useState('checking');
 
   useEffect(() => {
-    const checkAuth = async () => {
+    const verifyAuth = async () => {
       try {
-        const token = localStorage.getItem('userToken');
+        const token = localStorage.getItem('userToken') || localStorage.getItem('adminToken');
         
         if (!token) {
-          setIsAuthenticated(false);
+          setAuthStatus('unauthenticated');
           return;
         }
 
-        // Verify token with backend
         const response = await API.get('/verify-token', {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
+          headers: { Authorization: `Bearer ${token}` }
         });
 
-        if (response.data.user) {
-          setIsAuthenticated(true);
-          setUserType('user');
+        if (response.data.user && response.data.user.role === required) {
+          setAuthStatus('authenticated');
         } else {
-          setIsAuthenticated(false);
+          setAuthStatus('unauthenticated');
         }
       } catch (err) {
-        console.error('Auth verification error:', err);
-        setIsAuthenticated(false);
+        setAuthStatus('unauthenticated');
       }
     };
 
-    checkAuth();
+    verifyAuth();
   }, [required]);
 
-  if (isAuthenticated === null) {
+  if (authStatus === 'checking') {
     return <div>Loading...</div>;
   }
 
-  if (!isAuthenticated) {
+  if (authStatus === 'unauthenticated') {
     navigate('/login');
-    return null;
-  }
-
-  // hna tatzid ano la kan admin ra atsefto l login d admin w la kan user ra atsefto l login d user
-  if ((required === 'admin' && userType !== 'admin') || 
-      (required === 'user' && userType !== 'user')) {
-    navigate('/');
     return null;
   }
 
