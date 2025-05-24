@@ -13,8 +13,10 @@ class User extends Authenticatable
 
     protected $fillable = [
         'name',
+        'prenom',
         'email',
         'password',
+        'tele',
     ];
 
     
@@ -36,22 +38,10 @@ class User extends Authenticatable
         'password' => 'hashed',
     ];
 
-    public function paniers()
-    {
-        return $this->hasMany(Panier::class, 'user_id');
-    }
-    public function comments()
-{
-    return $this->hasMany(Avis::class, 'user_id');
-}
-
 
     public function setPasswordAttribute($value)
     {
         $this->attributes['password'] = bcrypt($value);
     }
-    public function groupes()
-    {
-        return $this->hasMany(GroupeUser::class, 'id_user');
-    }
+
 }
