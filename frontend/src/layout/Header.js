@@ -14,7 +14,7 @@ export const Header = ({ user, onLogout }) => {
 
   const handleLogout = () => {
     onLogout();
-    navigate('/');
+
   };
 
   // Detect scroll
