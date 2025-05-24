@@ -1,0 +1,64 @@
+/* User actions styles */
+.user-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-left: 20px;
+}
+
+.profile-icon, .logout-icon {
+  color: rgb(0, 0, 0);
+  background: none;
+  border: none;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: color 0.3s ease;
+}
+
+/* Profile icon turns blue on hover */
+.profile-icon:hover {
+  color: #0066ff; /* Blue color */
+}
+
+/* Logout icon turns red on hover */
+.logout-icon:hover {
+  color: #ff0000; /* Red color */
+}
+
+.user-name {
+  font-size: 16px;
+  margin-left: 5px;
+   font-family: 'Roboto', sans-serif;
+  font-weight: 500; /* Slightly bolder than normal (400) */
+  
+}
+
+/* Mobile responsive styles */
+@media (max-width: 992px) {
+  .user-actions {
+    margin-left: 0;
+    padding: 15px 0;
+    border-top: 1px solid rgba(0, 187, 255, 0.1);
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .profile-icon, .logout-icon {
+    font-size: 20px;
+    padding: 10px;
+  }
+  
+  .user-name {
+    display: none;
+  }
+}
+
+/* Profile icon turns blue on hover */
+.profile-icon:hover,
+.profile-icon:hover i,
+.profile-icon:hover svg,
+.profile-icon:hover span {
+  color: #0066ff !important;
+}

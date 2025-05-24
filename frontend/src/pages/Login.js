@@ -8,8 +8,7 @@ import { useNavigate } from 'react-router-dom';
 
 
 import axios from 'axios';
-function Login() {
-    const [role, setRole] = useState("user");
+function Login({ setUser, setToken }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -27,6 +26,13 @@ function Login() {
   const [resetStep, setResetStep] = useState(1); // 1: Email, 2: Code + Password
 
   const navigate = useNavigate();
+
+   useEffect(() => {
+    const token = localStorage.getItem('userToken') || localStorage.getItem('adminToken');
+    if (token) {
+      navigate('/');
+    }
+  }, [navigate]);
 
   useEffect(() => {
     generateCaptcha();
@@ -75,10 +81,45 @@ function Login() {
     setUserCaptcha("");
   };
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
-   
-  };
+const handleLogin = async (e) => {
+  e.preventDefault();
+  
+  if (userCaptcha !== captchaText) {
+    setMessage("Le code de vérification est incorrect");
+    generateCaptcha();
+    return;
+  }
+
+  try {
+    const response = await API.post('/login', {
+      email,
+      password
+    });
+
+    // Store the user token in localStorage and state
+    localStorage.setItem('userToken', response.data.token);
+    setToken(response.data.token);
+    
+    // Set user data in parent component
+    setUser(response.data.user);
+    
+    setMessage("Connexion réussie ! Redirection en cours...");
+    setTimeout(() => {
+      navigate('/');
+    }, 1500);
+  } catch (err) {
+    const errorMessage = err.response?.data?.message || "Échec de la connexion";
+    setMessage(translateErrorMessage(errorMessage));
+    generateCaptcha();
+    
+    // More detailed error logging
+    console.error('Login error:', {
+      status: err.response?.status,
+      data: err.response?.data,
+      message: err.message
+    });
+  }
+};
 
   // Error message translations
   const translateErrorMessage = (message) => {
@@ -152,7 +193,7 @@ function Login() {
   return (
     <div className="container mt-5">
      <div className="container mt-4">
-        <div className="d-flex justify-content-center align-items-center min-vh-100  px-2">
+        <div className="d-flex justify-content-center align-items-center min-vh-100 bg-light px-2">
           <div className="p-3 p-md-4 p-lg-5 rounded bg-white shadow w-100" style={{ maxWidth: "500px" }}>
             <h2 className="text-center mb-3 mb-md-4 h3">Connexion</h2>
             
