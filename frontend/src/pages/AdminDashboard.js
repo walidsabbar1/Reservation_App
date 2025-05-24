@@ -1,8 +1,8 @@
 import '../assets/css/admin.css'; 
 import React, { useState, useEffect } from 'react';
-import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Link, useNavigate, Outlet, useLocation } from 'react-router-dom';
 
-const AdminDashboard = () => {
+const AdminDashboard = ({ admin, onLogout }) => {
   const [sidebarHidden, setSidebarHidden] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const [notificationMenuOpen, setNotificationMenuOpen] = useState(false);
@@ -60,7 +60,11 @@ const AdminDashboard = () => {
     return currentPath === path || 
            (path !== '/admin' && currentPath.startsWith(path));
   };
-
+const navigate = useNavigate();
+const handleLogout = () => {
+    onLogout();
+    navigate('/admin-login');
+  };
   return (
     <div className={`admin-container ${darkMode ? 'dark' : ''}`}>
       {/* SIDEBAR */}
@@ -115,7 +119,7 @@ const AdminDashboard = () => {
             </Link>
           </li>
           <li>
-            <Link to="/logout" className="logout">
+            <Link to="/" onClick={handleLogout} className="logout">
               <i className='bx bx-power-off bx-sm bx-burst-hover'></i>
               <span className="text">Logout</span>
             </Link>
