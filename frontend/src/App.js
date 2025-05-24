@@ -504,20 +504,24 @@ function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
   );
 }
 
-function ProtectedRoute({ children, user, requiredRole }) {
+function ProtectedRoute({ children, user, admin, requiredRole }) {
   const location = useLocation();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!user) {
-      navigate('/login', { state: { from: location } });
-    } else if (requiredRole && user.role !== requiredRole) {
-      navigate('/unauthorized');
+    if (requiredRole === 'admin') {
+      if (!admin) {
+        navigate('/admin-login', { state: { from: location } });
+      }
+    } else {
+      if (!user) {
+        navigate('/login', { state: { from: location } });
+      }
     }
-  }, [user, requiredRole, navigate, location]);
+  }, [user, admin, requiredRole, navigate, location]);
 
-  if (!user || (requiredRole && user.role !== requiredRole)) {
-    return null; 
+  if ((requiredRole === 'admin' && !admin) || (requiredRole !== 'admin' && !user)) {
+    return null; // or loading spinner
   }
 
   return children;
