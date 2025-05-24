@@ -1,5 +1,7 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { useState, useEffect } from "react"; import { useNavigate } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
+import { useState } from "react";
 import { Header } from "./layout/Header";
 import { Footer } from "./layout/Footer";
 import Home from "./pages/Home"; import API from "./components/Api";
@@ -14,10 +16,12 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import 'jquery';  
 import '@fortawesome/fontawesome-free/css/fontawesome.min.css';
-import '@fortawesome/fontawesome-free/css/solid.min.css'; // For solid icons (fa-check, fa-user, etc.)
-import '@fortawesome/fontawesome-free/css/regular.min.css'; // For regular icons (far-*)
-import '@fortawesome/fontawesome-free/css/brands.min.css'; // For brand icons (fa-github, fa-twitter, etc.)
-// khadija code 10
+import '@fortawesome/fontawesome-free/css/solid.min.css';
+import '@fortawesome/fontawesome-free/css/regular.min.css';
+import '@fortawesome/fontawesome-free/css/brands.min.css';
+
+// khadija code 23
+import AdminDashboard from "./pages/AdminDashboard";
 
 
 
@@ -38,17 +42,9 @@ import '@fortawesome/fontawesome-free/css/brands.min.css'; // For brand icons (f
 
 
 
+// end khadija code 45
+// Imad code 46
 
-
-
-
-
-
-
-
-
-// end khadija code 43
-// imad code 44
 import Testuser from "./pages/Testuser";
 import Testadmin from "./pages/Testadmin";
 
@@ -76,8 +72,8 @@ import Testadmin from "./pages/Testadmin";
 
 
 
-// end imad code 67
-// anass code 68
+// end Imad code 75
+// walid code 76
 
 
 
@@ -98,14 +94,160 @@ import Testadmin from "./pages/Testadmin";
 
 
 
-// end anass code 88
 
+
+
+
+
+
+
+
+
+// walid code 106
+
+
+
+function AppContent({ user, setUser }) {
+  const location = useLocation();
+  const hideLayout = location.pathname.startsWith("/admin");
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  return (
+    <>
+      {!hideLayout && <Header user={user} />}
+      <Routes>
+      {/* // imad code 199 */}
+          <Route path="/" element={<Home />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/login" element={<Login setUser={setUser} setToken={setToken} />} />
+          <Route path="/testuser" element={<ProtectedRoute required="user"> <Testuser /> </ProtectedRoute>} />
+          <Route path="/testadmin" element={ <ProtectedRoute required="admin"> <Testadmin /> </ProtectedRoute> } />
+            
+            
+                                           
+                                           
+                                           
+                                           
+                                           
+                                           
+                                           
+                                           
+                                           
+                                           
+                                           
+                                           
+                                           
+                                           
+                                           
+                                           
+        {/* // end imad code 179*/}                                   
+        {/* // khadija code 180*/}
+        <Route path="/admin" element={<AdminDashboard />} />
+
+
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+      {/* // end khadija code 214*/}
+      {/* // walid code 215*/}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      {/* // end walid code 215*/}
+      </Routes>
+      {!hideLayout && <Footer />}
+    </>
+  );
+}
 
 export default function App() {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);
 
-  const handleLogout = async () => {
+   const handleLogout = async () => {
   try {
     const token = localStorage.getItem('userToken') || localStorage.getItem('adminToken');
     if (token) {
@@ -148,149 +290,12 @@ export default function App() {
 
     checkAuth();
   }, []);
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
   return (
     <Router>
-      <Header user={user} onLogout={handleLogout} />
-      <Routes>
-        {/* <Route path="/" element={<Home />} />
-        <Route path="/register"element={<ProtectedRoute required="admin"> <Dashboard /> </ProtectedRoute>} />
-        <Route path="/login" element={<Login setUser={setUser} />} /> */}
-        {/* // khadija code 177*/}
-        
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        {/* // end khadija code 198 */}
-        {/* // imad code 199 */}
-          <Route path="/" element={<Home />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/login" element={<Login setUser={setUser} setToken={setToken} />} />
-          
-          {/* Protected user routes */}
-          <Route path="/testuser" element={
-            <ProtectedRoute required="user">
-              <Testuser />
-            </ProtectedRoute>
-          } />
-          
-          {/* Protected admin routes */}
-          <Route path="/testadmin" element={
-            <ProtectedRoute required="admin">
-              <Testadmin />
-            </ProtectedRoute>
-          } />
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        {/* // end imad code 228*/}
-        {/* // anass code 229*/}
-       
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        {/* // end anass code 255*/}
-
-
-      </Routes>
-      <Footer />
+      <AppContent user={user} setUser={setUser} />
 
     </Router>
 
@@ -298,6 +303,12 @@ export default function App() {
   );
   
 }
+
+  
+  
+
+ 
+ 
 
 const ProtectedRoute = ({ children, required }) => {
   const navigate = useNavigate();
