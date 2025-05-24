@@ -22,9 +22,9 @@ import '@fortawesome/fontawesome-free/css/brands.min.css';
 
 // khadija code 23
 import AdminDashboard from "./pages/AdminDashboard";
-
-
-
+import AdminUsers from './pages/AdminUsers';
+import AdminHome from "./pages/AdminHome";
+import AdminAdmins from "./pages/AdminAdmins";
 
 
 
@@ -152,7 +152,7 @@ function AppContent({ user, setUser }) {
     <>
       {!hideLayout && <Header user={user} />}
       <Routes>
-      {/* // imad code 199 */}
+      {/* // imad code 155 */}
           <Route path="/" element={<Home />} />
           <Route path="/register" element={<Register />} />
           <Route path="/login" element={<Login setUser={setUser} setToken={setToken} />} />
@@ -178,11 +178,11 @@ function AppContent({ user, setUser }) {
                                            
         {/* // end imad code 179*/}                                   
         {/* // khadija code 180*/}
-        <Route path="/admin" element={<AdminDashboard />} />
-
-
-          
-          
+        <Route path="/admin" element={<AdminDashboard />}>
+<Route index element={<AdminHome />} />
+<Route path="/admin/users" element={<AdminUsers />} />
+<Route path="/admin/admins" element={<AdminAdmins />} />          
+</Route>          
           
           
           
@@ -236,7 +236,7 @@ function AppContent({ user, setUser }) {
 
 
 
-      {/* // end walid code 215*/}
+      {/* // end walid code 239*/}
       </Routes>
       {!hideLayout && <Footer />}
     </>
