@@ -5,7 +5,7 @@ import '../assets/css/dirEspace.css';
 import { useAuth } from '../components/AuthContext';
 import axios from 'axios';
 
-function AdminLogin() {
+function AdminLogin({ onAdminLogin }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -86,26 +86,28 @@ function AdminLogin() {
     }
 
     try {
-      const response = await API.post('/admin/login', {
-        email,
-        password
-      });
+      const credentials = {
+      email: email,
+      password: password,
+      // Add any other required fields your API expects
+    };
 
-      localStorage.setItem('adminToken', response.data.token);
-      loginAdmin(response.data.admin);
-      
-      navigate('/admin');
-    } catch (err) {
-      const errorMessage = err.response?.data?.message || "Échec de la connexion administrateur";
-      setMessage(translateErrorMessage(errorMessage));
+    // Use the onAdminLogin prop from App component
+    const success = await onAdminLogin(credentials);
+    
+    if (success) {
+      navigate('/admin'); // Use navigate instead of window.location
+    } else {
+      setMessage("Échec de la connexion administrateur");
       generateCaptcha();
-      
-      console.error('Admin login error:', {
-        status: err.response?.status,
-        data: err.response?.data,
-        message: err.message
-      });
     }
+  } catch (err) {
+    const errorMessage = err.response?.data?.message || 
+                        err.response?.data?.error || 
+                        "Échec de la connexion administrateur";
+    setMessage(translateErrorMessage(errorMessage));
+    generateCaptcha();
+  }
   };
 
   const translateErrorMessage = (message) => {
