@@ -59,7 +59,7 @@ export const Footer = () => {
             <div className="footer-widget">
               <h4>Useful Links</h4>
               <ul>
-                <li><a href="#">Free Apps</a></li>
+                <li><Link to="/admin-login">Admin Dashboard</Link></li>
                 <li><a href="#">App Engine</a></li>
                 <li><a href="#">Programming</a></li>
                 <li><a href="#">Development</a></li>

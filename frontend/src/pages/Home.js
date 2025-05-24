@@ -1,6 +1,7 @@
 // Home.jsx
 import React from 'react';
 import homeimage from '../assets/images/slider-dec.png';
+import { Link } from "react-router-dom";
 
 
 const Home = () => {

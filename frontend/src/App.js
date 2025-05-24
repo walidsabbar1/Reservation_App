@@ -1,11 +1,18 @@
-import { BrowserRouter as Router, Routes, Route,useLocation  } from "react-router-dom";
-import { useState, useEffect } from "react"; import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import { Header } from "./layout/Header";
 import { Footer } from "./layout/Footer";
-import Home from "./pages/Home"; import API from "./components/Api";
+import Home from "./pages/Home";
 import Register from "./pages/Register";
 import Login from "./pages/Login";
-import axios from "axios";
+import API from "./components/Api";
+import AdminLogin from "./pages/AdminLogin";
+import AdminDashboard from "./pages/AdminDashboard";
+import AdminUsers from './pages/AdminUsers';
+import AdminHome from "./pages/AdminHome";
+import AdminAdmins from "./pages/AdminAdmins";
+import Testuser from "./pages/Testuser";
+import Testadmin from "./pages/Testadmin";
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import './assets/css/templatemo-chain-app-dev.css';
 import './assets/css/animated.css';
@@ -14,150 +21,510 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import 'jquery';  
 import '@fortawesome/fontawesome-free/css/fontawesome.min.css';
-import '@fortawesome/fontawesome-free/css/solid.min.css'; // For solid icons (fa-check, fa-user, etc.)
-import '@fortawesome/fontawesome-free/css/regular.min.css'; // For regular icons (far-*)
-import '@fortawesome/fontawesome-free/css/brands.min.css'; // For brand icons (fa-github, fa-twitter, etc.)
-import Testuser from "./pages/Testuser";
-import Testadmin from "./pages/Testadmin";
+import '@fortawesome/fontawesome-free/css/solid.min.css';
+import '@fortawesome/fontawesome-free/css/regular.min.css';
+import '@fortawesome/fontawesome-free/css/brands.min.css';
+// khadija 27
 
-function AppContent() {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//end khadija 43
+//imad 44
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// end imad 69
+//walid 70
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//walid end 98
+
+function App() {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(null);
-  const location = useLocation();
-
-  const handleLogout = async () => {
-    try {
-      const token = localStorage.getItem('userToken') || localStorage.getItem('adminToken');
-      if (token) {
-        await API.post('/logout', {}, {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        });
-      }
-      
-      localStorage.removeItem('userToken');
-      localStorage.removeItem('adminToken');
-      setUser(null);
-      setToken(null);
-    } catch (err) {
-      console.error('Logout error:', err);
-    }
-  };
+  const [admin, setAdmin] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const checkAuth = async () => {
-      const userToken = localStorage.getItem('userToken');
-      const adminToken = localStorage.getItem('adminToken');
-      
-      if (userToken || adminToken) {
-        try {
+      try {
+        // Check user auth
+        const userToken = localStorage.getItem('token');
+        if (userToken) {
           const response = await API.get('/user', {
-            headers: {
-              Authorization: `Bearer ${userToken || adminToken}`
-            }
+            headers: { Authorization: `Bearer ${userToken}` }
           });
           setUser(response.data);
-          setToken(userToken || adminToken);
-        } catch (error) {
-          console.error("Session validation failed:", error);
-          localStorage.removeItem('userToken');
-          localStorage.removeItem('adminToken');
         }
+
+        // Check admin auth
+        const adminToken = localStorage.getItem('adminToken');
+        if (adminToken) {
+          const response = await API.get('/admin/user', {
+            headers: { Authorization: `Bearer ${adminToken}` }
+          });
+          setAdmin(response.data);
+        }
+      } catch (error) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('adminToken');
+      } finally {
+        setLoading(false);
       }
     };
 
     checkAuth();
   }, []);
 
-  // Hide header for admin routes
-  const hideHeader = location.pathname === "/testuser";
+  const handleLogin = async (credentials) => {
+    try {
+      const response = await API.post('/login', credentials);
+      localStorage.setItem('token', response.data.token);
+      setUser(response.data.user);
+      return true;
+    } catch (error) {
+      console.error('Login error:', error);
+      return false;
+    }
+  };
+
+  const handleAdminLogin = async (credentials) => {
+    try {
+      const response = await API.post('/admin/login', credentials);
+      localStorage.setItem('adminToken', response.data.token);
+      setAdmin(response.data.admin);
+      return true;
+    } catch (error) {
+      console.error('Admin login error:', error);
+      return false;
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      if (user) {
+        await API.post('/logout');
+        localStorage.removeItem('token');
+        setUser(null);
+      }
+      if (admin) {
+        await API.post('/admin/logout');
+        localStorage.removeItem('adminToken');
+        setAdmin(null);
+      }
+    } catch (err) {
+      console.error('Logout error:', err);
+    }
+  };
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
   return (
     <>
-      {!hideHeader && <Header user={user} onLogout={handleLogout} />}
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/login" element={<Login setUser={setUser} setToken={setToken} />} />
-        
-        <Route path="/testuser" element={
-          <ProtectedRoute required="user">
-            <Testuser />
-          </ProtectedRoute>
-        } />
-        
-        <Route path="/testadmin" element={
-          <ProtectedRoute required="admin">
-            <Testadmin />
-          </ProtectedRoute>
-        } />
-      </Routes>
-      {!hideHeader && <Footer />}
+      <AppContent 
+        user={user} 
+        admin={admin}
+        onLogin={handleLogin}
+        onAdminLogin={handleAdminLogin}
+        onLogout={handleLogout} 
+      />
     </>
   );
 }
 
-export default function App() {
+function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
+  const location = useLocation();
+  
+
+  const hideLayout = location.pathname.startsWith("/admin");
+
   return (
-    <Router>
-      <AppContent />
-    </Router>
+    <>
+      {!hideLayout && <Header user={user} onLogout={onLogout} />}
+      <Routes>
+        {/* imad code 320 */}
+        <Route path="/" element={<Home />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/login" element={<Login onLogin={onLogin} />} />
+        
+        <Route 
+          path="/testuser" 
+          element={
+            <ProtectedRoute user={user} requiredRole="user">
+              <Testuser />
+            </ProtectedRoute>
+          } 
+        />
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        {/*end imad code 372 */}
+
+        {/* khadija code 374 */}
+        <Route 
+          path="/admin-login" 
+          element={<AdminLogin onAdminLogin={onAdminLogin} />} 
+        />
+        
+        <Route 
+          path="/admin/*" 
+          element={
+            <ProtectedRoute user={user} admin={admin} requiredRole="admin">
+              <AdminDashboard admin={admin} onLogout={onLogout} />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<AdminHome />} />
+          <Route path="users" element={<AdminUsers />} />
+          <Route path="admins" element={<AdminAdmins />} />
+        </Route>
+        <Route 
+          path="/testadmin" 
+          element={
+            <ProtectedRoute user={admin} requiredRole="admin">
+              <Testadmin />
+            </ProtectedRoute>
+          } 
+        />
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        {/* khadija code 446 */}
+        {/* walid code 454 */}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        {/* walid code 499 */}
+        
+      </Routes>
+      {!hideLayout && <Footer />}
+    </>
   );
 }
 
-const ProtectedRoute = ({ children, required }) => {
+function ProtectedRoute({ children, user, admin, requiredRole }) {
+  const location = useLocation();
   const navigate = useNavigate();
-  const [isAuthenticated, setIsAuthenticated] = useState(null);
-  const [userType, setUserType] = useState(null);
 
   useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const userToken = localStorage.getItem('userToken');
-        const adminToken = localStorage.getItem('adminToken');
-        const token = userToken || adminToken;
-        
-        if (!token) {
-          setIsAuthenticated(false);
-          return;
-        }
-
-        const response = await API.get('/verify-token', {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        });
-
-        if (response.data.user) {
-          setIsAuthenticated(true);
-          setUserType(adminToken ? 'admin' : 'user');
-        } else {
-          setIsAuthenticated(false);
-        }
-      } catch (err) {
-        console.error('Auth verification error:', err);
-        setIsAuthenticated(false);
+    if (requiredRole === 'admin') {
+      if (!admin) {
+        navigate('/admin-login', { state: { from: location } });
       }
-    };
+    } else {
+      if (!user) {
+        navigate('/login', { state: { from: location } });
+      }
+    }
+  }, [user, admin, requiredRole, navigate, location]);
 
-    checkAuth();
-  }, [required]);
-
-  if (isAuthenticated === null) {
-    return <div>Loading...</div>;
-  }
-
-  if (!isAuthenticated) {
-    navigate('/login');
-    return null;
-  }
-
-  if ((required === 'admin' && userType !== 'admin') || 
-      (required === 'user' && userType !== 'user')) {
-    navigate('/');
-    return null;
+  if ((requiredRole === 'admin' && !admin) || (requiredRole !== 'admin' && !user)) {
+    return null; // or loading spinner
   }
 
   return children;
-};
+}
+
+export default App;
