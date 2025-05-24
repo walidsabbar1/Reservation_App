@@ -1,33 +1,80 @@
-import { Link, useLocation } from "react-router-dom";
-import { useEffect } from "react";
-import API from "../components/Api";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import logo from '../assets/images/Logo-OFPPT.webp';
+import '../assets/css/Header.css';
 
-export const Header = () => {
+export const Header = ({ user, onLogout }) => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const navigate = useNavigate();
+
+  const toggleMenu = () => {
+    setMenuOpen(prev => !prev);
+  };
+
+  const handleLogout = () => {
+    onLogout();
+    navigate('/');
+  };
+
+  // Detect scroll
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 10);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   return (
-    <header className="header-area header-sticky wow slideInDown" data-wow-duration="0.75s" data-wow-delay="0s">
+    <header className={`header-area header-sticky ${scrolled ? "scrolled" : ""}`}>
       <div className="container">
         <div className="row">
           <div className="col-12">
             <nav className="main-nav">
-              {/* ***** Logo Start ***** */}
-              <a href="/" className="logo">
-                <img src="..assets/images/logo.png" alt="Hackathon" />
+              <Link to="/" className="logo">
+                <img src={logo} alt="Hackathon" style={{ height: "70px" }} />
+              </Link>
+
+              {/* Mobile Menu Button */}
+              <a className="menu-trigger" onClick={toggleMenu}>
+                <span>Menu</span>
               </a>
-              {/* ***** Logo End ***** */}
-              {/* ***** Menu Start ***** */}
-              <ul className="nav">
-                <li className="scroll-to-section"><a href="#top" className="active">Home</a></li>
+
+              {/* Navigation Menu */}
+              <ul className={`nav ${menuOpen ? "show" : ""}`}>
+                <li className="scroll-to-section"><Link to="/" className="active">Accueil</Link></li>
                 <li className="scroll-to-section"><a href="#services">Services</a></li>
-                <li className="scroll-to-section"><a href="#about">About</a></li>
-                <li className="scroll-to-section"><a href="#pricing">Pricing</a></li>
-                <li className=""><a href="/login">Newsletter</a></li>
-                <li><div className="gradient-button"><a id="modal_trigger" href="/login"><i className="fa fa-sign-in-alt"></i> Sign In Now</a></div></li> 
+                <li className="scroll-to-section"><a href="#about">À propos</a></li>
+                <li className="scroll-to-section"><a href="#pricing">Tarification</a></li>
+                
+                {user ? (
+                  <li className="user-actions">
+                    <Link to="/profile" className="profile-icon" title="Profil">
+                      <i className="fa-solid fa-user"></i>
+                      <span className="user-name">{user.prenom} {user.name}</span>
+                    </Link>
+                    <button onClick={handleLogout} className="logout-icon" title="Déconnexion">
+                      <i className="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                  </li>
+                ) : (
+                  <>
+                    <li><Link to="/newsletter">Newsletter</Link></li>
+                    <li>
+                      <div className="gradient-button">
+                        <Link to="/login">
+                          <i className="fa fa-sign-in-alt"></i> Connexion
+                        </Link>
+                      </div>
+                    </li>
+                    <li className="signup-link">
+                      <Link to="/register">S'inscrire</Link>
+                    </li>
+                  </>
+                )}
               </ul>        
-              <a className='menu-trigger'>
-                  <span>Menu</span>
-              </a>
-              {/* ***** Menu End ***** */}
             </nav>
           </div>
         </div>
@@ -35,4 +82,3 @@ export const Header = () => {
     </header>
   );
 };
-

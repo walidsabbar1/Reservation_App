@@ -181,38 +181,17 @@ function AppContent({ user, setUser }) {
         <Route path="/admin" element={<AdminDashboard />}>
           <Route index element={<AdminHome />} />
           <Route path="/admin/users" element={<AdminUsers />} />
-          <Route path="/admin/admins" element={<AdminAdmins />} />          
-        </Route>          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-      {/* // end khadija code 214*/}
-      {/* // walid code 215*/}
+          <Route path="/admin/admins" element={<AdminAdmins />} />
+        </Route>
+
+
+
+
+
+
+
+        {/* // end khadija code 174*/}
+        {/* // imad code 175*/}
 
 
 
@@ -221,6 +200,19 @@ function AppContent({ user, setUser }) {
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+        {/* // end imad code 195*/}
+        {/* // walid code 196*/}
 
 
 
