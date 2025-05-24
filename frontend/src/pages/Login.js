@@ -1,14 +1,11 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { useEffect } from 'react';
-import { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import API from '../components/Api';
 import '../assets/css/dirEspace.css';
-import { useNavigate } from 'react-router-dom';
-
-
+import { useAuth } from '../components/AuthContext';
 import axios from 'axios';
-function Login({ setUser, setToken }) {
+
+function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -26,17 +23,24 @@ function Login({ setUser, setToken }) {
   const [resetStep, setResetStep] = useState(1); // 1: Email, 2: Code + Password
 
   const navigate = useNavigate();
+  const { user, login, logout } = useAuth();
+const [error, setError] = useState('');
 
-   useEffect(() => {
-    const token = localStorage.getItem('userToken') || localStorage.getItem('adminToken');
-    if (token) {
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await login({ email, password });
+
+    } catch (err) {
+      setError('Échec de la connexion');
+    }
+  };
+  useEffect(() => {
+    if (user) {
       navigate('/');
     }
-  }, [navigate]);
-
-  useEffect(() => {
     generateCaptcha();
-  }, []);
+  }, [user, navigate]);
 
   const generateCaptcha = () => {
     const chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -81,45 +85,37 @@ function Login({ setUser, setToken }) {
     setUserCaptcha("");
   };
 
-const handleLogin = async (e) => {
-  e.preventDefault();
-  
-  if (userCaptcha !== captchaText) {
-    setMessage("Le code de vérification est incorrect");
-    generateCaptcha();
-    return;
-  }
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    
+    if (userCaptcha !== captchaText) {
+      setMessage("Le code de vérification est incorrect");
+      generateCaptcha();
+      return;
+    }
 
-  try {
-    const response = await API.post('/login', {
-      email,
-      password
-    });
+    try {
+      const response = await API.post('/login', {
+        email,
+        password
+      });
 
-    // Store the user token in localStorage and state
-    localStorage.setItem('userToken', response.data.token);
-    setToken(response.data.token);
-    
-    // Set user data in parent component
-    setUser(response.data.user);
-    
-    setMessage("Connexion réussie ! Redirection en cours...");
-    setTimeout(() => {
-      navigate('/');
-    }, 1500);
-  } catch (err) {
-    const errorMessage = err.response?.data?.message || "Échec de la connexion";
-    setMessage(translateErrorMessage(errorMessage));
-    generateCaptcha();
-    
-    // More detailed error logging
-    console.error('Login error:', {
-      status: err.response?.status,
-      data: err.response?.data,
-      message: err.message
-    });
-  }
-};
+      // Use the login function from AuthContext
+      await login({ email, password });
+      
+      window.location.href = '/';
+    } catch (err) {
+      const errorMessage = err.response?.data?.message || "Échec de la connexion";
+      setMessage(translateErrorMessage(errorMessage));
+      generateCaptcha();
+      
+      console.error('Login error:', {
+        status: err.response?.status,
+        data: err.response?.data,
+        message: err.message
+      });
+    }
+  };
 
   // Error message translations
   const translateErrorMessage = (message) => {
@@ -134,23 +130,22 @@ const handleLogin = async (e) => {
       'Failed to send verification code': "Échec de l'envoi du code de vérification"
     };
 
-    // Find and replace the English message with French translation
     for (const [english, french] of Object.entries(translations)) {
       if (message.includes(english)) {
         return french;
       }
     }
     
-    return message; // Return original if no translation found
+    return message;
   };
 
-   const handleSendCode = async (e) => {
+  const handleSendCode = async (e) => {
     e.preventDefault();
     setResetMessage('');
     try {
-      // code de api
+      // API call to send verification code
       setResetMessage('success: Un code de vérification a été envoyé à votre adresse email.');
-     
+      setResetStep(2);
     } catch (err) {
       const errorMessage = err.response?.data?.message || "Échec de l'envoi du code de vérification";
       setResetMessage('error:' + translateErrorMessage(errorMessage));
