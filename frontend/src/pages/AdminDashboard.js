@@ -1,12 +1,16 @@
 import '../assets/css/admin.css'; 
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 
 const AdminDashboard = () => {
   const [sidebarHidden, setSidebarHidden] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const [notificationMenuOpen, setNotificationMenuOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const location = useLocation();
+
+  // Get the current path to determine active link
+  const currentPath = location.pathname;
 
   // Handle window resize for sidebar
   useEffect(() => {
@@ -51,6 +55,12 @@ const AdminDashboard = () => {
     setProfileMenuOpen(false);
   };
 
+  // Function to check if a link is active
+  const isActive = (path) => {
+    return currentPath === path || 
+           (path !== '/admin' && currentPath.startsWith(path));
+  };
+
   return (
     <div className={`admin-container ${darkMode ? 'dark' : ''}`}>
       {/* SIDEBAR */}
@@ -60,39 +70,45 @@ const AdminDashboard = () => {
           <span className="text">AdminHub</span>
         </Link>
         <ul className="side-menu top">
-          <li className="active">
+          <li className={isActive('/admin') ? 'active' : ''}>
             <Link to="/admin">
               <i className='bx bxs-dashboard bx-sm'></i>
               <span className="text">Dashboard</span>
             </Link>
           </li>
-          <li>
+          <li className={isActive('/admin/store') ? 'active' : ''}>
             <Link to="/admin/store">
               <i className='bx bxs-shopping-bag-alt bx-sm'></i>
               <span className="text">My Store</span>
             </Link>
           </li>
-          <li>
+          <li className={isActive('/admin/analytics') ? 'active' : ''}>
             <Link to="/admin/analytics">
               <i className='bx bxs-doughnut-chart bx-sm'></i>
               <span className="text">Analytics</span>
             </Link>
           </li>
-          <li>
+          <li className={isActive('/admin/messages') ? 'active' : ''}>
             <Link to="/admin/messages">
               <i className='bx bxs-message-dots bx-sm'></i>
               <span className="text">Message</span>
             </Link>
           </li>
-          <li>
-            <Link to="/admin/team">
+          <li className={isActive('/admin/users') ? 'active' : ''}>
+            <Link to="/admin/users">
               <i className='bx bxs-group bx-sm'></i>
-              <span className="text">Team</span>
+              <span className="text">utilisateurs</span>
+            </Link>
+          </li>
+          <li className={isActive('/admin/admins') ? 'active' : ''}>
+            <Link to="/admin/admins">
+              <i className='bx bxs-user-account bx-sm'></i>
+              <span className="text">Administrateurs</span>
             </Link>
           </li>
         </ul>
         <ul className="side-menu bottom">
-          <li>
+          <li className={isActive('/admin/settings') ? 'active' : ''}>
             <Link to="/admin/settings">
               <i className='bx bxs-cog bx-sm bx-spin-hover'></i>
               <span className="text">Settings</span>
@@ -163,93 +179,10 @@ const AdminDashboard = () => {
 
         {/* MAIN CONTENT */}
         <main>
-          <div className="head-title">
-            <div className="left">
-              <h1>Dashboard</h1>
-              <ul className="breadcrumb">
-                <li>
-                  <Link to="/admin">Dashboard</Link>
-                </li>
-                <li><i className='bx bx-chevron-right'></i></li>
-                <li>
-                  <Link className="active" to="/admin">Home</Link>
-                </li>
-              </ul>
-            </div>
-            <Link to="#" className="btn-download">
-              <i className='bx bxs-cloud-download bx-fade-down-hover'></i>
-              <span className="text">Get PDF</span>
-            </Link>
-          </div>
+  
 
-          <ul className="box-info">
-            <li>
-              <i className='bx bxs-calendar-check'></i>
-              <span className="text">
-                <h3>1020</h3>
-                <p>New Order</p>
-              </span>
-            </li>
-            <li>
-              <i className='bx bxs-group'></i>
-              <span className="text">
-                <h3>2834</h3>
-                <p>Visitors</p>
-              </span>
-            </li>
-            <li>
-              <i className='bx bxs-dollar-circle'></i>
-              <span className="text">
-                <h3>N$2543.00</h3>
-                <p>Total Sales</p>
-              </span>
-            </li>
-          </ul>
-
-          <div className="table-data">
-            <div className="order">
-              <div className="head">
-                <h3>Recent Orders</h3>
-                <i className='bx bx-search'></i>
-                <i className='bx bx-filter'></i>
-              </div>
-              <table>
-                <thead>
-                  <tr>
-                    <th>User</th>
-                    <th>Date Order</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>
-                      <img src="https://placehold.co/600x400/png" alt="User" />
-                      <p>Micheal John</p>
-                    </td>
-                    <td>18-10-2021</td>
-                    <td><span className="status completed">Completed</span></td>
-                  </tr>
-                  {/* Other table rows... */}
-                </tbody>
-              </table>
-            </div>
-            <div className="todo">
-              <div className="head">
-                <h3>Todos</h3>
-                <i className='bx bx-plus icon'></i>
-                <i className='bx bx-filter'></i>
-              </div>
-              <ul className="todo-list">
-                <li className="completed">
-                  <p>Check Inventory</p>
-                  <i className='bx bx-dots-vertical-rounded'></i>
-                </li>
-                {/* Other todo items... */}
-              </ul>
-            </div>
-          </div>
-        </main>
+  <Outlet />
+</main>
       </section>
     </div>
   );

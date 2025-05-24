@@ -21,7 +21,22 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 ## khadija code :
 
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\AdminController;
 
+
+Route::prefix('admin')->group(function () {
+    // Users routes
+    Route::get('/users', [UserController::class, 'index']);
+    Route::put('/users/{id}', [UserController::class, 'update']);
+    Route::delete('/users/{id}', [UserController::class, 'destroy']);
+    
+    // Admins routes
+    Route::get('/admins', [AdminController::class, 'index']);
+    Route::post('/admins', [AdminController::class, 'store']);
+    Route::put('/admins/{id}', [AdminController::class, 'update']);
+    Route::delete('/admins/{id}', [AdminController::class, 'destroy']);
+});
 
 
 

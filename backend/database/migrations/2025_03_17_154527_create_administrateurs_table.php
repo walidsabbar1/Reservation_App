@@ -11,8 +11,10 @@ return new class extends Migration
         Schema::create('administrateur', function (Blueprint $table) {
             $table->id('id_admin');
             $table->string('nom');
+            $table->string('prenom');
             $table->string('email')->unique();
             $table->string('mot_de_passe');
+            $table->string('tele');
         });
     }
 

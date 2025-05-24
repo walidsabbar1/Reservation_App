@@ -20,9 +20,9 @@ import '@fortawesome/fontawesome-free/css/brands.min.css';
 
 // khadija code 21
 import AdminDashboard from "./pages/AdminDashboard";
-
-
-
+import AdminUsers from './pages/AdminUsers';
+import AdminHome from "./pages/AdminHome";
+import AdminAdmins from "./pages/AdminAdmins";
 
 
 
@@ -159,11 +159,11 @@ function AppContent({ user, setUser }) {
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login setUser={setUser} />} />
         {/* // khadija code 161*/}
-        <Route path="/admin" element={<AdminDashboard />} />
-
-
-
-
+        <Route path="/admin" element={<AdminDashboard />}>
+          <Route index element={<AdminHome />} />
+          <Route path="/admin/users" element={<AdminUsers />} />
+          <Route path="/admin/admins" element={<AdminAdmins />} />
+        </Route>
 
 
 

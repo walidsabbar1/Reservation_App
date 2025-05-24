@@ -14,7 +14,7 @@ class Administrateur extends Authenticatable
     protected $primaryKey = 'id_admin';
     public $timestamps = false;
 
-    protected $fillable = ['nom', 'email', 'mot_de_passe'];
+    protected $fillable = ['nom', 'prenom', 'email', 'mot_de_passe','tele',];
 
     protected $hidden = ['mot_de_passe'];
 
