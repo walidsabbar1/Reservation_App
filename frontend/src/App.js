@@ -25,6 +25,7 @@ import '@fortawesome/fontawesome-free/css/solid.min.css';
 import '@fortawesome/fontawesome-free/css/regular.min.css';
 import '@fortawesome/fontawesome-free/css/brands.min.css';
 // khadija 27
+import Profile from "./pages/Profile";
 import AdminProfile from "./pages/AdminProfile";
 
 
@@ -68,7 +69,7 @@ import AdminProfile from "./pages/AdminProfile";
 
 // end imad 69
 //walid 70
-import Profile from "./pages/Profile";
+
 
 
 
@@ -117,10 +118,10 @@ function App() {
         // Check admin auth
         const adminToken = localStorage.getItem('adminToken');
         if (adminToken) {
-          const response = await API.get('/admin/verify-token', {
+          const response = await API.get('/admin/user', {
             headers: { Authorization: `Bearer ${adminToken}` }
           });
-          setAdmin(response.data.admin);
+          setAdmin(response.data);
         }
       } catch (error) {
         localStorage.removeItem('token');
@@ -312,6 +313,7 @@ function App() {
     </>
   );
 }
+
 
 function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
   const location = useLocation();
