@@ -174,6 +174,7 @@ function App() {
         localStorage.removeItem('adminToken');
         setAdmin(null);
       }
+       window.location.href = '/'; 
     } catch (err) {
       console.error('Logout error:', err);
     }

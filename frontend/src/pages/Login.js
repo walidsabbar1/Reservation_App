@@ -24,17 +24,17 @@ function Login() {
 
   const navigate = useNavigate();
   const { user, login, logout } = useAuth();
-const [error, setError] = useState('');
+  const [error, setError] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       await login({ email, password });
-
     } catch (err) {
       setError('Échec de la connexion');
     }
   };
+
   useEffect(() => {
     if (user) {
       navigate('/');
@@ -89,10 +89,15 @@ const [error, setError] = useState('');
     e.preventDefault();
     
     if (userCaptcha !== captchaText) {
-      setMessage("Le code de vérification est incorrect");
+      setMessage({
+        type: 'error',
+        text: "Le code de vérification est incorrect"
+      });
       generateCaptcha();
       return;
     }
+    setMessage("");
+    setError('');
 
     try {
       const response = await API.post('/login', {
@@ -100,13 +105,23 @@ const [error, setError] = useState('');
         password
       });
 
-      // Use the login function from AuthContext
+      setMessage({
+        type: 'success',
+        text: "Connexion réussie ! Redirection en cours..."
+      });
+
       await login({ email, password });
       
-      window.location.href = '/';
+      setTimeout(() => {
+        window.location.href = '/';
+      }, 1500);
+
     } catch (err) {
       const errorMessage = err.response?.data?.message || "Échec de la connexion";
-      setMessage(translateErrorMessage(errorMessage));
+      setMessage({
+        type: 'error',
+        text: translateErrorMessage(errorMessage)
+      });
       generateCaptcha();
       
       console.error('Login error:', {
@@ -117,14 +132,14 @@ const [error, setError] = useState('');
     }
   };
 
-  // Error message translations
   const translateErrorMessage = (message) => {
     if (!message) return "Une erreur inconnue est survenue";
     
     const translations = {
       'The selected email is invalid': "L'adresse email est invalide",
       'The verification code is invalid': "Le code de vérification est incorrect",
-      'The password must be at least 8 characters.': "Le mot de passe doit contenir au moins 8 caractères",
+      'The code field must be 6 characters. (and 1 more error)': "Le code de verification doit contenir 6 caractères",
+      'The new password field must be at least 8 characters.': "Le mot de passe doit contenir au moins 8 caractères",
       'The password confirmation does not match.': "La confirmation du mot de passe ne correspond pas",
       'Password reset failed': "Échec de la réinitialisation du mot de passe",
       'Failed to send verification code': "Échec de l'envoi du code de vérification"
@@ -143,12 +158,20 @@ const [error, setError] = useState('');
     e.preventDefault();
     setResetMessage('');
     try {
-      // API call to send verification code
-      setResetMessage('success: Un code de vérification a été envoyé à votre adresse email.');
+      const response = await API.post('/send-reset-code', { 
+        email: resetEmail 
+      });
+      setResetMessage({
+        type: 'success',
+        text: 'Un code de vérification a été envoyé à votre adresse email.'
+      });
       setResetStep(2);
     } catch (err) {
       const errorMessage = err.response?.data?.message || "Échec de l'envoi du code de vérification";
-      setResetMessage('error:' + translateErrorMessage(errorMessage));
+      setResetMessage({
+        type: 'error',
+        text: translateErrorMessage(errorMessage)
+      });
     }
   };
 
@@ -157,19 +180,25 @@ const [error, setError] = useState('');
     setResetMessage('');
     
     if (newPassword !== confirmPassword) {
-      setResetMessage('error: Les mots de passe ne correspondent pas.');
+      setResetMessage({
+        type: 'error',
+        text: 'Les mots de passe ne correspondent pas.'
+      });
       return;
     }
     
     try {
-      const res = await axios.post('http://localhost:8000/api/reset-password', { 
+      const res = await API.post('/reset-password', { 
         email: resetEmail,
-        verification_code: verificationCode,
+        code: verificationCode,
         new_password: newPassword,
         new_password_confirmation: confirmPassword
       });
       
-      setResetMessage('success:Votre mot de passe a été réinitialisé avec succès !');
+      setResetMessage({
+        type: 'success',
+        text: 'Votre mot de passe a été réinitialisé avec succès !'
+      });
       setTimeout(() => {
         setForgotPassword(false);
         setResetStep(1);
@@ -180,275 +209,353 @@ const [error, setError] = useState('');
       }, 2000);
     } catch (err) {
       const errorMessage = err.response?.data?.message || "Échec de la réinitialisation du mot de passe";
-      setResetMessage('error:' + translateErrorMessage(errorMessage));
+      setResetMessage({
+        type: 'error',
+        text: translateErrorMessage(errorMessage)
+      });
     }
   };
 
-  
-  return (
-    <div className="container mt-5">
-     <div className="container mt-4">
+  return ( 
+    <div className="container mt-5" style={{ fontFamily: "'Roboto', sans-serif", fontWeight: 500 }}>
+      <div className="container mt-4">
         <div className="d-flex justify-content-center align-items-center min-vh-100 bg-light px-2">
-          <div className="p-3 p-md-4 p-lg-5 rounded bg-white shadow w-100" style={{ maxWidth: "500px" }}>
-            <h2 className="text-center mb-3 mb-md-4 h3">Connexion</h2>
-            
+          <div className="p-4 p-md-5 rounded bg-white shadow w-100" style={{ maxWidth: "500px" }}>
+            <div className="text-center mb-4">
+              <h2 className="fw-bold mb-3" style={{ fontSize: "1.8rem" }}>Connexion</h2>
+              <p className="text-muted" style={{ fontSize: "1rem" }}>Accédez à votre espace personnel</p>
+            </div>
             
             <form onSubmit={handleLogin}>
               {message && (
-                <div className={`mt-3 mt-md-4 alert ${message.startsWith("Connexion") ? "alert-success" : "alert-danger"} mb-0`}>
-                  {message}
+                <div className={`alert alert-${message.type} d-flex align-items-center mb-3`} style={{ fontSize: "1rem" }}>
+                  {message.type === 'success' ? (
+                    <i className="bi bi-check-circle-fill me-2 fs-5"></i>
+                  ) : (
+                    <i className="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+                  )}
+                  <div>{message.text}</div>
                 </div>
               )}
+              
               <div className="mb-3">
-                <label className="form-label fw-semibold">Email</label>
-                <input
-                  type="email"
-                  className="form-control form-control-lg"
-                  placeholder="Entrez votre email"
-                  onChange={(e) => setEmail(e.target.value)}
-                  value={email}
-                  required
-                />
+                <label className="form-label fw-semibold" style={{ fontSize: "1rem" }}>
+                  <i className="bi bi-envelope-fill me-2 text-primary"></i>
+                  Email
+                </label>
+                <div className="input-group">
+                  <span className="input-group-text">
+                    <i className="bi bi-envelope"></i>
+                  </span>
+                  <input
+                    type="email"
+                    className="form-control form-control-lg"
+                    placeholder="Entrez votre email"
+                    onChange={(e) => setEmail(e.target.value)}
+                    value={email}
+                    required
+                    style={{ fontSize: "1rem" }}
+                  />
+                </div>
               </div>
               
               <div className="mb-3">
-                <label className="form-label fw-semibold">Mot de passe</label>
-                <input
-                  type="password"
-                  className="form-control form-control-lg"
-                  placeholder="Entrez votre mot de passe"
-                  onChange={(e) => setPassword(e.target.value)}
-                  value={password}
-                  required
-                />
+                <label className="form-label fw-semibold" style={{ fontSize: "1rem" }}>
+                  <i className="bi bi-lock-fill me-2 text-primary"></i>
+                  Mot de passe
+                </label>
+                <div className="input-group">
+                  <span className="input-group-text">
+                    <i className="bi bi-lock"></i>
+                  </span>
+                  <input
+                    type="password"
+                    className="form-control form-control-lg"
+                    placeholder="Entrez votre mot de passe"
+                    onChange={(e) => setPassword(e.target.value)}
+                    value={password}
+                    required
+                    style={{ fontSize: "1rem" }}
+                  />
+                </div>
               </div>
               
-              <div className="d-flex justify-content-end">
+              <div className="d-flex justify-content-end mb-3">
                 <button
                   type="button"
-                  className="btn btn-link"
+                  className="btn btn-link text-decoration-none p-0"
                   onClick={() => {
                     setForgotPassword(true);
                     setResetStep(1);
                     setResetMessage('');
                   }}
+                  style={{ fontSize: "0.9rem" }}
                 >
+                  <i className="bi bi-question-circle me-1"></i>
                   Mot de passe oublié ?
                 </button>
               </div>
               
               <div className="mb-4">
-                <label className="form-label fw-semibold">Code de vérification</label>
-                <div className="d-flex align-items-center mb-2">
+                <label className="form-label fw-semibold" style={{ fontSize: "1rem" }}>
+                  <i className="bi bi-shield-fill-check me-2 text-primary"></i>
+                  Code de vérification
+                </label>
+                <div className="d-flex align-items-center mb-2 gap-2">
                   <img 
                     src={captchaImage} 
                     alt="CAPTCHA" 
-                    className="img-fluid me-2 me-md-3 border rounded"
+                    className="img-fluid border rounded"
                     style={{ height: "50px", minWidth: "120px" }}
                   />
                   <button 
                     type="button" 
-                    className="btn btn-sm btn-outline-secondary"
+                    className="btn btn-outline-secondary btn-sm"
                     onClick={generateCaptcha}
+                    style={{ fontSize: "0.9rem" }}
                   >
                     <i className="bi bi-arrow-clockwise me-1"></i> 
                     <span className="d-none d-sm-inline">Regénérer</span>
                   </button>
                 </div>
-                <input
-                  type="text"
-                  className="form-control form-control-lg"
-                  placeholder="Entrez le code ci-dessus"
-                  onChange={(e) => setUserCaptcha(e.target.value)}
-                  value={userCaptcha}
-                  required
-                />
+                <div className="input-group">
+                  <span className="input-group-text">
+                    <i className="bi bi-patch-check"></i>
+                  </span>
+                  <input
+                    type="text"
+                    className="form-control form-control-lg"
+                    placeholder="Entrez le code ci-dessus"
+                    onChange={(e) => setUserCaptcha(e.target.value)}
+                    value={userCaptcha}
+                    required
+                    style={{ fontSize: "1rem" }}
+                  />
+                </div>
               </div>
               
               <button 
                 type="submit" 
-                className="btn btn-primary w-100 py-2 fw-semibold"
+                className="btn btn-primary w-100 py-3 fw-semibold rounded-pill"
+                style={{ fontSize: "1.1rem" }}
               >
-                Se Connecter &nbsp;<i className="fa-solid fa-right-long"></i>
+                <i className="bi bi-box-arrow-in-right me-2"></i>
+                Se Connecter
               </button>
             </form>
           </div>
         </div>
       </div>
 
-      {/* Enhanced Forgot Password Modal */}
-      <div className={`modal ${forgotPassword ? 'd-block' : 'd-none'}`} tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-        <div className="modal-dialog modal-dialog-centered">
-          <div className="modal-content border-0 shadow-lg">
-            <div className="modal-header bg-primary text-white">
-              <h5 className="modal-title">
-                <i className="bi bi-shield-lock me-2"></i>
-                {resetStep === 1 ? 'Réinitialisation du mot de passe' : 'Définir un nouveau mot de passe'}
-              </h5>
-              <button
-                type="button"
-                className="btn-close btn-close-white"
-                onClick={() => {
-                  setForgotPassword(false);
-                  setResetStep(1);
-                  setResetMessage('');
-                  setResetEmail('');
-                }}
-                aria-label="Close"
-              ></button>
-            </div>
-            <div className="modal-body p-4">
-              {resetMessage && (
-                <div className={`alert alert-dismissible fade show ${
-                  resetMessage.startsWith('success:') ? 'alert-success' : 
-                  resetMessage.startsWith('error:') ? 'alert-danger' : 
-                  'alert-danger'
-                }`} role="alert">
-                  <div className="d-flex align-items-center">
-                    {resetMessage.startsWith('success:') ? (
-                      <i className="bi bi-check-circle-fill me-2 fs-4"></i>
-                    ) : (
-                      <i className="bi bi-exclamation-triangle-fill me-2 fs-4"></i>
-                    )}
-                    <div>
-                      {resetMessage.replace(/^(success:|error:)/, '')}
-                      {resetMessage.includes('envoyé') && (
-                        <div className="text-muted small mt-1">Vérifiez votre boîte de réception et vos spams.</div>
-                      )}
-                    </div>
-                  </div>
-                  <button 
-                    type="button" 
-                    className="btn-close" 
-                    onClick={() => setResetMessage('')}
-                  ></button>
+     {/* Fixed Forgot Password Modal */}
+{forgotPassword && (
+  <>
+    <div 
+      className="modal-backdrop show" 
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        backgroundColor: 'rgba(0,0,0,0.5)',
+        zIndex: 1040
+      }}
+    ></div>
+    
+    <div 
+      className="modal show d-block" 
+      tabIndex="-1" 
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        zIndex: 1050,
+        overflow: 'auto',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center'
+      }}
+    >
+      <div className="modal-dialog modal-dialog-centered">
+        <div className="modal-content border-0 shadow-lg" style={{ width: '100%' }}>
+          <div className="modal-header bg-primary text-white">
+            <h5 className="modal-title">
+              <i className="bi bi-shield-lock me-2"></i>
+              {resetStep === 1 ? 'Réinitialisation du mot de passe' : 'Définir un nouveau mot de passe'}
+            </h5>
+            <button
+              type="button"
+              className="btn-close btn-close-white"
+              onClick={() => {
+                setForgotPassword(false);
+                setResetStep(1);
+                setResetMessage('');
+                setResetEmail('');
+              }}
+              aria-label="Close"
+            ></button>
+          </div>
+          <div className="modal-body p-4">
+            {resetMessage && (
+              <div className={`alert ${resetMessage.type === 'success' ? 'alert-success' : 'alert-danger'} d-flex align-items-center`} style={{
+                backgroundColor: resetMessage.type === 'success' ? '#d1e7dd' : '#f8d7da',
+                borderColor: resetMessage.type === 'success' ? '#badbcc' : '#f5c2c7',
+                color: resetMessage.type === 'success' ? '#0f5132' : '#842029'
+              }}>
+                {resetMessage.type === 'success' ? (
+                  <i className="bi bi-check-circle-fill me-2 fs-5"></i>
+                ) : (
+                  <i className="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+                )}
+                <div>
+                  {resetMessage.text}
+                  {resetMessage.text.includes('envoyé') && (
+                    <div className="small mt-1" style={{
+                      color: resetMessage.type === 'success' ? '#0c4128' : '#5f2120'
+                    }}>Vérifiez votre boîte de réception et vos spams.</div>
+                  )}
                 </div>
-              )}
-
-              {resetStep === 1 ? (
-                <form onSubmit={handleSendCode}>
-                  <div className="mb-4">
-                    <p className="text-muted mb-3">
-                      <i className="bi bi-info-circle me-2"></i>
-                      Entrez votre adresse email pour recevoir un code de vérification.
-                    </p>
-                    <div className="form-floating mb-3">
-                      <input
-                        type="email"
-                        value={resetEmail}
-                        onChange={(e) => setResetEmail(e.target.value)}
-                        className="form-control"
-                        id="resetEmail"
-                        required
-                        placeholder="name@example.com"
-                      />
-                      <label htmlFor="resetEmail">Adresse email</label>
-                    </div>
-                  </div>
-                  <div className="d-grid gap-2">
-                    <button 
-                      type="submit" 
-                      className="btn btn-primary py-2"
-                    >
-                      <i className="bi bi-send-fill me-2"></i>
-                      Envoyer le code
-                    </button>
-                  </div>
-                </form>
-              ) : (
-                <form onSubmit={handleResetPassword}>
-                  <div className="mb-4">
-                    <p className="text-muted mb-3">
-                      <i className="bi bi-key-fill me-2"></i>
-                      Entrez le code reçu par email et définissez un nouveau mot de passe.
-                    </p>
-                    
-                    <div className="form-floating mb-3">
-                      <input
-                        type="text"
-                        value={verificationCode}
-                        onChange={(e) => setVerificationCode(e.target.value)}
-                        className="form-control"
-                        id="verificationCode"
-                        required
-                        placeholder="123456"
-                      />
-                      <label htmlFor="verificationCode">Code de vérification</label>
-                    </div>
-                    
-                    <div className="form-floating mb-3">
-                      <input
-                        type="password"
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                        className="form-control"
-                        id="newPassword"
-                        required
-                        placeholder="Nouveau mot de passe"
-                      />
-                      <label htmlFor="newPassword">Nouveau mot de passe</label>
-                    </div>
-                    
-                    <div className="form-floating mb-3">
-                      <input
-                        type="password"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        className="form-control"
-                        id="confirmPassword"
-                        required
-                        placeholder="Confirmez le mot de passe"
-                      />
-                      <label htmlFor="confirmPassword">Confirmez le mot de passe</label>
-                    </div>
-                    
-                    {newPassword && confirmPassword && newPassword !== confirmPassword && (
-                      <div className="alert alert-warning small py-2 mb-3">
-                        <i className="bi bi-exclamation-triangle-fill me-2"></i>
-                        Les mots de passe ne correspondent pas.
-                      </div>
-                    )}
-                  </div>
-                  
-                  <div className="d-grid gap-2">
-                    <div className="d-flex gap-2">
-                      <button 
-                        type="button" 
-                        className="btn btn-outline-secondary flex-grow-1"
-                        onClick={() => {
-                          setResetStep(1);
-                          setResetMessage('');
-                        }}
-                      >
-                        <i className="bi bi-arrow-left me-2"></i>
-                        Retour
-                      </button>
-                      <button 
-                        type="submit" 
-                        className="btn btn-success flex-grow-1"
-                        disabled={newPassword !== confirmPassword}
-                      >
-                        <i className="bi bi-check-circle-fill me-2"></i>
-                        Réinitialiser
-                      </button>
-                    </div>
-                  </div>
-                </form>
-              )}
-            </div>
-            {resetStep === 1 && (
-              <div className="modal-footer bg-light">
-                <small className="text-muted">
-                  <i className="bi bi-shield-lock me-1"></i>
-                  Nous ne partagerons jamais votre email avec qui que ce soit.
-                </small>
               </div>
             )}
+
+            {resetStep === 1 ? (
+              <form onSubmit={handleSendCode}>
+                <div className="mb-4">
+                  <p className="text-muted mb-3">
+                    <i className="bi bi-info-circle me-2"></i>
+                    Entrez votre adresse email pour recevoir un code de vérification.
+                  </p>
+                  <div className="input-group mb-3">
+                    <span className="input-group-text">
+                      <i className="bi bi-envelope"></i>
+                    </span>
+                    <input
+                      type="email"
+                      value={resetEmail}
+                      onChange={(e) => setResetEmail(e.target.value)}
+                      className="form-control form-control-lg"
+                      required
+                      placeholder="Entrez votre email"
+                    />
+                  </div>
+                </div>
+                <div className="d-grid gap-2">
+                  <button 
+                    type="submit" 
+                    className="btn btn-primary py-3 rounded-pill"
+                  >
+                    <i className="bi bi-send-fill me-2"></i>
+                    Envoyer le code
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <form onSubmit={handleResetPassword}>
+                <div className="mb-4">
+                  <p className="text-muted mb-3">
+                    <i className="bi bi-key-fill me-2"></i>
+                    Entrez le code reçu par email et définissez un nouveau mot de passe.
+                  </p>
+                  
+                  <div className="input-group mb-3">
+                    <span className="input-group-text">
+                      <i className="bi bi-patch-check"></i>
+                    </span>
+                    <input
+                      type="text"
+                      value={verificationCode}
+                      onChange={(e) => setVerificationCode(e.target.value)}
+                      className="form-control form-control-lg"
+                      required
+                      placeholder="Code de vérification"
+                    />
+                  </div>
+                  
+                  <div className="input-group mb-3">
+                    <span className="input-group-text">
+                      <i className="bi bi-lock"></i>
+                    </span>
+                    <input
+                      type="password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="form-control form-control-lg"
+                      required
+                      placeholder="Nouveau mot de passe"
+                    />
+                  </div>
+                  
+                  <div className="input-group mb-3">
+                    <span className="input-group-text">
+                      <i className="bi bi-lock-fill"></i>
+                    </span>
+                    <input
+                      type="password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="form-control form-control-lg"
+                      required
+                      placeholder="Confirmez le mot de passe"
+                    />
+                  </div>
+                  
+                  {newPassword && confirmPassword && newPassword !== confirmPassword && (
+                    <div className="alert alert-danger small py-2 d-flex align-items-center" style={{
+                      backgroundColor: '#f8d7da',
+                      borderColor: '#f5c2c7',
+                      color: '#842029'
+                    }}>
+                      <i className="bi bi-exclamation-triangle-fill me-2"></i>
+                      Les mots de passe ne correspondent pas.
+                    </div>
+                  )}
+                </div>
+                
+                <div className="d-grid gap-2">
+                  <div className="d-flex gap-2">
+                    <button 
+                      type="button" 
+                      className="btn btn-outline-secondary flex-grow-1 py-2 rounded-pill"
+                      onClick={() => {
+                        setResetStep(1);
+                        setResetMessage('');
+                      }}
+                    >
+                      <i className="bi bi-arrow-left me-2"></i>
+                      Retour
+                    </button>
+                    <button 
+                      type="submit" 
+                      className="btn btn-success flex-grow-1 py-2 rounded-pill"
+                      disabled={newPassword !== confirmPassword}
+                    >
+                      <i className="bi bi-check-circle-fill me-2"></i>
+                      Réinitialiser
+                    </button>
+                  </div>
+                </div>
+              </form>
+            )}
           </div>
+          {resetStep === 1 && (
+            <div className="modal-footer bg-light">
+              <small className="text-muted">
+                <i className="bi bi-shield-lock me-1"></i>
+                Nous ne partagerons jamais votre email avec qui que ce soit.
+              </small>
+            </div>
+          )}
         </div>
       </div>
     </div>
-  );
+  </>
+)}
+</div>
+);
 }
+
 
 export default Login;
