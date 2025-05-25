@@ -38,7 +38,7 @@ Route::prefix('admin')->group(function () {
     Route::delete('/admins/{id}', [AdminController::class, 'destroy']);
     // Authentication routes
     Route::post('/login', [AdminAuthController::class, 'login']);
-    Route::post('/logout', [AdminAuthController::class, 'logout'])->middleware('auth:admin');
+    Route::post('/logout', [AdminAuthController::class, 'logout'])->middleware('auth:sanctum');
 
     // Protected admin routes
     Route::middleware('auth:admin')->group(function() {
@@ -157,7 +157,13 @@ Route::middleware('auth:sanctum')->get('/verify-token', function (Request $reque
         'valid' => true
     ]);
 });
+Route::post('/send-reset-code', [AuthController::class, 'sendResetCode']);
+Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 
+// HADI DYAL ADMIN DYAL KHADIJA BACH MAYBQACH YLOGGE OUT WHEN I REFRESH THE PAGE
+Route::middleware('auth:sanctum')->get('/admin/user', function (Request $request) {
+    return $request->user();
+});
 
 
 
@@ -296,9 +302,10 @@ Route::middleware('auth:sanctum')->get('/verify-token', function (Request $reque
 
 
 
+## end imad code 302:
+## walid code 303:
 
 
-## end imad code :
 
 
 
@@ -385,6 +392,7 @@ Route::middleware('auth:sanctum')->get('/verify-token', function (Request $reque
 
 
 
+## end walid code 392:
 
 
 
@@ -415,7 +423,6 @@ Route::middleware('auth:sanctum')->get('/verify-token', function (Request $reque
 
 
 
-## anass code :
 
 
 
@@ -483,48 +490,3 @@ Route::middleware('auth:sanctum')->get('/verify-token', function (Request $reque
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-## end anass code :

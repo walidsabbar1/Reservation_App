@@ -7,6 +7,9 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\PasswordResetMail;
+use Carbon\Carbon;
 
 class AuthController extends Controller
 {
@@ -43,4 +46,57 @@ class AuthController extends Controller
             'message' => 'Déconnexion réussie'
         ]);
     }
+
+      public function sendResetCode(Request $request)
+    {
+        $request->validate(['email' => 'required|email']);
+
+        $user = User::where('email', $request->email)->first();
+
+        if (!$user) {
+            return response()->json(['message' => 'Email non trouvé'], 404);
+        }
+
+        // Generate 6-digit code
+        $code = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $expiresAt = Carbon::now()->addMinutes(5);
+
+        $user->update([
+            'reset_code' => $code,
+            'reset_code_expires_at' => $expiresAt
+        ]);
+
+        // Send email
+        Mail::to($user->email)->send(new PasswordResetMail($code));
+
+        return response()->json(['message' => 'Code envoyé avec succès']);
+    }
+
+    public function resetPassword(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'code' => 'required|string|size:6',
+            'new_password' => 'required|string|min:8|confirmed'
+        ]);
+
+        $user = User::where('email', $request->email)
+                   ->where('reset_code', $request->code)
+                   ->where('reset_code_expires_at', '>', Carbon::now())
+                   ->first();
+
+        if (!$user) {
+            return response()->json(['message' => 'Code invalide ou expiré'], 400);
+        }
+
+        $user->update([
+            'password' => $request->new_password,
+            'reset_code' => null,
+            'reset_code_expires_at' => null
+        ]);
+
+        return response()->json(['message' => 'Mot de passe réinitialisé avec succès']);
+    }
+
+
 }
