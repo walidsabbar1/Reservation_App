@@ -4,7 +4,7 @@ import API from '../components/Api';
 import '../assets/css/dirEspace.css';
 import { useAuth } from '../components/AuthContext';
 import axios from 'axios';
-
+import '../assets/css/adminlogin.css'; 
 function AdminLogin({ onAdminLogin }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -178,107 +178,259 @@ function AdminLogin({ onAdminLogin }) {
   };
 
   return (
-    <div className="container mt-5">
-      <div className="container mt-4">
-        <div className="d-flex justify-content-center align-items-center min-vh-100 bg-light px-2">
-          <div className="p-3 p-md-4 p-lg-5 rounded bg-white shadow w-100" style={{ maxWidth: "500px" }}>
-            <h2 className="text-center mb-3 mb-md-4 h3">Connexion Administrateur</h2>
-            <p className="text-center text-muted mb-4">
-              <i className="fas fa-shield-alt me-2"></i>
-              Accès sécurisé à l'interface d'administration
-            </p>
+    <div className="admin-login-container">
+        <button 
+  className="homepage-btn"
+  onClick={() => navigate('/')} 
+>
+  <div className="homepage-btn-box">
+    <span className="homepage-btn-elem">
+      <svg viewBox="0 0 46 40" xmlns="http://www.w3.org/2000/svg">
+        <path
+          d="M46 20.038c0-.7-.3-1.5-.8-2.1l-16-17c-1.1-1-3.2-1.4-4.4-.3-1.2 1.1-1.2 3.3 0 4.4l11.3 11.9H3c-1.7 0-3 1.3-3 3s1.3 3 3 3h33.1l-11.3 11.9c-1 1-1.2 3.3 0 4.4 1.2 1.1 3.3.8 4.4-.3l16-17c.5-.5.8-1.1.8-1.9z"
+        ></path>
+      </svg>
+    </span>
+  </div>
+  <span className="homepage-btn-text">Back</span>
+</button>
+      {/* Main Login Card */}
+      <div className="card" style={{
+        width: '100%',
+        maxWidth: '500px',
+        borderRadius: '20px',
+        overflow: 'hidden',
+        boxShadow: '0 15px 30px rgba(0,0,0,0.1)',
+        border: 'none'
+      }}>
+        <div className="card-header" style={{
+          background: 'linear-gradient(135deg, #3C91E6 0%, #191970 100%)',
+          color: 'white',
+          padding: '1.5rem',
+          textAlign: 'center',
+          borderBottom: 'none'
+        }}>
+          <h2 style={{ 
+            margin: 0,
+            fontWeight: '600',
+            fontSize: '1.8rem'
+          }}>
+            <i className="fas fa-shield-alt" style={{ marginRight: '10px' }}></i>
+            Admin Portal
+          </h2>
+          <p style={{
+            opacity: 0.9,
+            marginBottom: 0,
+            fontSize: '0.9rem',
+            fontWeight: '300',
+            color: 'white',
+          }}>
+            Secure access to administration interface
+          </p>
+        </div>
+        
+        <div className="card-body" style={{ padding: '2rem' }}>
+          {message && (
+            <div className={`alert ${message.startsWith("Connexion") ? "alert-success" : "alert-danger"}`} 
+              style={{
+                borderRadius: '10px',
+                marginBottom: '1.5rem'
+              }}>
+              {message}
+            </div>
+          )}
+          
+          <form onSubmit={handleLogin}>
+            <div className="form-group" style={{ marginBottom: '1.5rem' }}>
+              <label style={{
+                display: 'block',
+                marginBottom: '0.5rem',
+                fontWeight: '500',
+                color: '#555'
+              }}>Admin Email</label>
+              <input
+                type="email"
+                className="form-control"
+                style={{
+                  width: '100%',
+                  padding: '12px 15px',
+                  borderRadius: '8px',
+                  border: '1px solid #ddd',
+                  transition: 'all 0.3s',
+                  ':focus': {
+                    borderColor: '#667eea',
+                    boxShadow: '0 0 0 3px rgba(102, 126, 234, 0.2)'
+                  }
+                }}
+                placeholder="Enter admin email"
+                onChange={(e) => setEmail(e.target.value)}
+                value={email}
+                required
+              />
+            </div>
             
-            <form onSubmit={handleLogin}>
-              {message && (
-                <div className={`mt-3 mt-md-4 alert ${message.startsWith("Connexion") ? "alert-success" : "alert-danger"} mb-0`}>
-                  {message}
-                </div>
-              )}
-              <div className="mb-3">
-                <label className="form-label fw-semibold">Email Administrateur</label>
-                <input
-                  type="email"
-                  className="form-control form-control-lg"
-                  placeholder="Entrez votre email administrateur"
-                  onChange={(e) => setEmail(e.target.value)}
-                  value={email}
-                  required
-                />
-              </div>
+            <div className="form-group" style={{ marginBottom: '1.5rem' }}>
+              <label style={{
+                display: 'block',
+                marginBottom: '0.5rem',
+                fontWeight: '500',
+                color: '#555'
+              }}>Password</label>
+              <input
+                type="password"
+                className="form-control"
+                style={{
+                  width: '100%',
+                  padding: '12px 15px',
+                  borderRadius: '8px',
+                  border: '1px solid #ddd',
+                  transition: 'all 0.3s',
+                  ':focus': {
+                    borderColor: '#667eea',
+                    boxShadow: '0 0 0 3px rgba(102, 126, 234, 0.2)'
+                  }
+                }}
+                placeholder="Enter password"
+                onChange={(e) => setPassword(e.target.value)}
+                value={password}
+                required
+              />
+            </div>
+            
+            <div style={{ textAlign: 'right', marginBottom: '1rem' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  setForgotPassword(true);
+                  setResetStep(1);
+                  setResetMessage('');
+                }}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#3C91E6',
+                  cursor: 'pointer',
+                  padding: '0',
+                  fontSize: '0.9rem',
+                  fontWeight: '500',
+                  ':hover': {
+                    textDecoration: 'underline'
+                  }
+                }}
+              >
+                Forgot Password?
+              </button>
+            </div>
+            
+            <div className="form-group" style={{ marginBottom: '2rem' }}>
+              <label style={{
+                display: 'block',
+                marginBottom: '0.5rem',
+                fontWeight: '500',
+                color: '#555'
+              }}>Verification Code</label>
               
-              <div className="mb-3">
-                <label className="form-label fw-semibold">Mot de passe</label>
-                <input
-                  type="password"
-                  className="form-control form-control-lg"
-                  placeholder="Entrez votre mot de passe"
-                  onChange={(e) => setPassword(e.target.value)}
-                  value={password}
-                  required
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                marginBottom: '0.5rem'
+              }}>
+                <img 
+                  src={captchaImage} 
+                  alt="CAPTCHA" 
+                  style={{
+                    height: '50px',
+                    minWidth: '120px',
+                    border: '1px solid #eee',
+                    borderRadius: '8px',
+                    marginRight: '10px'
+                  }}
                 />
-              </div>
-              
-              <div className="d-flex justify-content-end">
-                <button
-                  type="button"
-                  className="btn btn-link"
-                  onClick={() => {
-                    setForgotPassword(true);
-                    setResetStep(1);
-                    setResetMessage('');
+                <button 
+                  type="button" 
+                  onClick={generateCaptcha}
+                  style={{
+                    background: '#f8f9fa',
+                    border: '1px solid #ddd',
+                    borderRadius: '8px',
+                    padding: '8px 12px',
+                    cursor: 'pointer',
+                    transition: 'all 0.3s',
+                    ':hover': {
+                      background: '#e9ecef'
+                    }
                   }}
                 >
-                  Mot de passe oublié ?
+                  <i className="bi bi-arrow-clockwise"></i> Refresh
                 </button>
               </div>
               
-              <div className="mb-4">
-                <label className="form-label fw-semibold">Code de vérification</label>
-                <div className="d-flex align-items-center mb-2">
-                  <img 
-                    src={captchaImage} 
-                    alt="CAPTCHA" 
-                    className="img-fluid me-2 me-md-3 border rounded"
-                    style={{ height: "50px", minWidth: "120px" }}
-                  />
-                  <button 
-                    type="button" 
-                    className="btn btn-sm btn-outline-secondary"
-                    onClick={generateCaptcha}
-                  >
-                    <i className="bi bi-arrow-clockwise me-1"></i> 
-                    <span className="d-none d-sm-inline">Regénérer</span>
-                  </button>
-                </div>
-                <input
-                  type="text"
-                  className="form-control form-control-lg"
-                  placeholder="Entrez le code ci-dessus"
-                  onChange={(e) => setUserCaptcha(e.target.value)}
-                  value={userCaptcha}
-                  required
-                />
-              </div>
-              
-              <button 
+              <input
+                type="text"
+                className="form-control"
+                style={{
+                  width: '100%',
+                  padding: '12px 15px',
+                  borderRadius: '8px',
+                  border: '1px solid #ddd',
+                  transition: 'all 0.3s',
+                  ':focus': {
+                    borderColor: '#667eea',
+                    boxShadow: '0 0 0 3px rgba(102, 126, 234, 0.2)'
+                  }
+                }}
+                placeholder="Enter verification code"
+                onChange={(e) => setUserCaptcha(e.target.value)}
+                value={userCaptcha}
+                required
+              />
+            </div>
+            
+            <button 
                 type="submit" 
-                className="btn btn-primary w-100 py-2 fw-semibold"
-              >
-                Connexion Admin &nbsp;<i className="fa-solid fa-lock"></i>
-              </button>
-            </form>
-          </div>
+                className="admin-login-btn"
+                >
+                <i className="fa-solid "></i>
+                Login
+                </button>
+          </form>
         </div>
       </div>
 
-      {/* Forgot Password Modal */}
-      <div className={`modal ${forgotPassword ? 'd-block' : 'd-none'}`} tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-        <div className="modal-dialog modal-dialog-centered">
-          <div className="modal-content border-0 shadow-lg">
-            <div className="modal-header bg-primary text-white">
-              <h5 className="modal-title">
-                <i className="fas fa-shield-alt me-2"></i>
-                {resetStep === 1 ? 'Réinitialisation du mot de passe Admin' : 'Définir un nouveau mot de passe Admin'}
+      {/* Forgot Password Modal - Keep your existing modal but add these styles */}
+      <div className={`modal ${forgotPassword ? 'd-block' : 'd-none'}`} style={{ 
+        backgroundColor: 'rgba(0,0,0,0.5)',
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 1050
+      }}>
+        <div className="modal-dialog" style={{
+          maxWidth: '500px',
+          width: '90%'
+        }}>
+          <div className="modal-content" style={{
+            borderRadius: '15px',
+            overflow: 'hidden',
+            border: 'none',
+            boxShadow: '0 10px 25px rgba(0,0,0,0.2)'
+          }}>
+            <div className="modal-header" style={{
+              background: 'linear-gradient(135deg, #3C91E6 0%, #191970 100%)',
+              color: 'white',
+              borderBottom: 'none',
+              padding: '1.25rem'
+            }}>
+              <h5 className="modal-title" style={{
+                fontWeight: '600'
+              }}>
+                <i className="fas  me-2"></i>
+                {resetStep === 1 ? 'Admin Password Reset' : 'Set New Password'}
               </h5>
               <button
                 type="button"
@@ -292,153 +444,335 @@ function AdminLogin({ onAdminLogin }) {
                 aria-label="Close"
               ></button>
             </div>
-            <div className="modal-body p-4">
-              {resetMessage && (
-                <div className={`alert alert-dismissible fade show ${
-                  resetMessage.startsWith('success:') ? 'alert-success' : 
-                  resetMessage.startsWith('error:') ? 'alert-danger' : 
-                  'alert-danger'
-                }`} role="alert">
-                  <div className="d-flex align-items-center">
-                    {resetMessage.startsWith('success:') ? (
-                      <i className="fas fa-check-circle me-2 fs-4"></i>
-                    ) : (
-                      <i className="fas fa-exclamation-triangle me-2 fs-4"></i>
-                    )}
-                    <div>
-                      {resetMessage.replace(/^(success:|error:)/, '')}
-                      {resetMessage.includes('envoyé') && (
-                        <div className="text-muted small mt-1">Vérifiez votre boîte de réception et vos spams.</div>
-                      )}
-                    </div>
-                  </div>
-                  <button 
-                    type="button" 
-                    className="btn-close" 
-                    onClick={() => setResetMessage('')}
-                  ></button>
-                </div>
-              )}
+            
+            <div className="modal-body" style={{
+  padding: '1.5rem 2rem',
+  background: '#f8f9fa'
+}}>
+  {resetMessage && (
+    <div className={`alert ${resetMessage.startsWith('success:') ? 'alert-success' : 'alert-danger'}`} 
+      style={{
+        borderRadius: '8px',
+        border: 'none',
+        display: 'flex',
+        alignItems: 'center',
+        padding: '12px 15px',
+        marginBottom: '1.5rem',
+        boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
+        background: resetMessage.startsWith('success:') ? '#e6fffa' : '#fff5f5'
+      }}>
+      {resetMessage.startsWith('success:') ? (
+        <i className="fas fa-check-circle" style={{
+          color: '#38a169',
+          fontSize: '1.2rem',
+          marginRight: '10px'
+        }}></i>
+      ) : (
+        <i className="fas fa-exclamation-triangle" style={{
+          color: '#e53e3e',
+          fontSize: '1.2rem',
+          marginRight: '10px'
+        }}></i>
+      )}
+      <div>
+        <span style={{
+          fontWeight: '500',
+          color: resetMessage.startsWith('success:') ? '#2c7a7b' : '#c53030'
+        }}>
+          {resetMessage.replace(/^(success:|error:)/, '')}
+        </span>
+        {resetMessage.includes('envoyé') && (
+          <div style={{
+            fontSize: '0.85rem',
+            color: resetMessage.startsWith('success:') ? '#4fd1c5' : '#fc8181',
+            marginTop: '4px'
+          }}>
+            Check your inbox and spam folder.
+          </div>
+        )}
+      </div>
+      <button 
+        type="button" 
+        className="btn-close" 
+        onClick={() => setResetMessage('')}
+        style={{
+          marginLeft: 'auto',
+          fontSize: '0.7rem'
+        }}
+      ></button>
+    </div>
+  )}
 
-              {resetStep === 1 ? (
-                <form onSubmit={handleSendCode}>
-                  <div className="mb-4">
-                    <p className="text-muted mb-3">
-                      <i className="fas fa-info-circle me-2"></i>
-                      Entrez votre adresse email administrateur pour recevoir un code de vérification.
-                    </p>
-                    <div className="form-floating mb-3">
-                      <input
-                        type="email"
-                        value={resetEmail}
-                        onChange={(e) => setResetEmail(e.target.value)}
-                        className="form-control"
-                        id="resetEmail"
-                        required
-                        placeholder="admin@example.com"
-                      />
-                      <label htmlFor="resetEmail">Email Administrateur</label>
-                    </div>
-                  </div>
-                  <div className="d-grid gap-2">
-                    <button 
-                      type="submit" 
-                      className="btn btn-primary py-2"
-                    >
-                      <i className="fas fa-paper-plane me-2"></i>
-                      Envoyer le code
-                    </button>
-                  </div>
-                </form>
-              ) : (
-                <form onSubmit={handleResetPassword}>
-                  <div className="mb-4">
-                    <p className="text-muted mb-3">
-                      <i className="fas fa-key me-2"></i>
-                      Entrez le code reçu par email et définissez un nouveau mot de passe administrateur.
-                    </p>
-                    
-                    <div className="form-floating mb-3">
-                      <input
-                        type="text"
-                        value={verificationCode}
-                        onChange={(e) => setVerificationCode(e.target.value)}
-                        className="form-control"
-                        id="verificationCode"
-                        required
-                        placeholder="123456"
-                      />
-                      <label htmlFor="verificationCode">Code de vérification</label>
-                    </div>
-                    
-                    <div className="form-floating mb-3">
-                      <input
-                        type="password"
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                        className="form-control"
-                        id="newPassword"
-                        required
-                        placeholder="Nouveau mot de passe"
-                      />
-                      <label htmlFor="newPassword">Nouveau mot de passe</label>
-                    </div>
-                    
-                    <div className="form-floating mb-3">
-                      <input
-                        type="password"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        className="form-control"
-                        id="confirmPassword"
-                        required
-                        placeholder="Confirmez le mot de passe"
-                      />
-                      <label htmlFor="confirmPassword">Confirmez le mot de passe</label>
-                    </div>
-                    
-                    {newPassword && confirmPassword && newPassword !== confirmPassword && (
-                      <div className="alert alert-warning small py-2 mb-3">
-                        <i className="fas fa-exclamation-triangle me-2"></i>
-                        Les mots de passe ne correspondent pas.
-                      </div>
-                    )}
-                  </div>
-                  
-                  <div className="d-grid gap-2">
-                    <div className="d-flex gap-2">
-                      <button 
-                        type="button" 
-                        className="btn btn-outline-secondary flex-grow-1"
-                        onClick={() => {
-                          setResetStep(1);
-                          setResetMessage('');
-                        }}
-                      >
-                        <i className="fas fa-arrow-left me-2"></i>
-                        Retour
-                      </button>
-                      <button 
-                        type="submit" 
-                        className="btn btn-success flex-grow-1"
-                        disabled={newPassword !== confirmPassword}
-                      >
-                        <i className="fas fa-check-circle me-2"></i>
-                        Réinitialiser
-                      </button>
-                    </div>
-                  </div>
-                </form>
-              )}
-            </div>
-            {resetStep === 1 && (
-              <div className="modal-footer bg-light">
-                <small className="text-muted">
-                  <i className="fas fa-shield-alt me-1"></i>
-                  Sécurité administrateur - Accès restreint
-                </small>
-              </div>
-            )}
+  {resetStep === 1 ? (
+    <form onSubmit={handleSendCode}>
+      <div style={{ marginBottom: '1.5rem' }}>
+        <p style={{
+          color: '#4a5568',
+          fontSize: '0.95rem',
+          marginBottom: '1.5rem',
+          display: 'flex',
+          alignItems: 'flex-start'
+        }}>
+          <i className="fas " style={{
+            color: '#667eea',
+            marginRight: '10px',
+            marginTop: '2px'
+          }}></i>
+          Enter your admin email to receive a verification code.
+        </p>
+        <div className="form-floating" style={{ marginBottom: '1rem' }}>
+          <input
+            type="email"
+            value={resetEmail}
+            onChange={(e) => setResetEmail(e.target.value)}
+            className="form-control"
+            style={{
+              width: '100%',
+              padding: '12px 15px',
+              borderRadius: '8px',
+              border: '1px solid #e2e8f0',
+              transition: 'all 0.3s',
+              ':focus': {
+                borderColor: '#667eea',
+                boxShadow: '0 0 0 3px rgba(102, 126, 234, 0.2)'
+              }
+            }}
+            id="resetEmail"
+            required
+            placeholder="admin@example.com"
+          />
+          <label htmlFor="resetEmail" style={{
+            color: '#718096',
+            fontWeight: '400'
+          }}>Admin Email</label>
+        </div>
+      </div>
+      <div style={{ display: 'grid', gap: '1rem' }}>
+        <button 
+          type="submit" 
+          style={{
+            width: '100%',
+            padding: '12px',
+            background: 'linear-gradient(135deg, #3C91E6 0%, #191970 100%)',
+            color: 'white',
+            border: 'none',
+            borderRadius: '8px',
+            fontWeight: '500',
+            cursor: 'pointer',
+            transition: 'all 0.3s',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            ':hover': {
+              transform: 'translateY(-2px)',
+              boxShadow: '0 4px 8px rgba(102, 126, 234, 0.3)'
+            }
+          }}
+        >
+          <i className="fas fa-paper-plane" style={{ marginRight: '8px' }}></i>
+          Send Verification Code
+        </button>
+      </div>
+    </form>
+  ) : (
+    <form onSubmit={handleResetPassword}>
+      <div style={{ marginBottom: '1.5rem' }}>
+        <p style={{
+          color: '#4a5568',
+          fontSize: '0.95rem',
+          marginBottom: '1.5rem',
+          display: 'flex',
+          alignItems: 'flex-start'
+        }}>
+          <i className="fas fa-key" style={{
+            color: '#667eea',
+            marginRight: '10px',
+            marginTop: '2px'
+          }}></i>
+          Enter the verification code and set a new admin password.
+        </p>
+        
+        <div className="form-floating" style={{ marginBottom: '1rem' }}>
+          <input
+            type="text"
+            value={verificationCode}
+            onChange={(e) => setVerificationCode(e.target.value)}
+            className="form-control"
+            style={{
+              width: '100%',
+              padding: '12px 15px',
+              borderRadius: '8px',
+              border: '1px solid #e2e8f0',
+              transition: 'all 0.3s',
+              ':focus': {
+                borderColor: '#667eea',
+                boxShadow: '0 0 0 3px rgba(102, 126, 234, 0.2)'
+              }
+            }}
+            id="verificationCode"
+            required
+            placeholder="123456"
+          />
+          <label htmlFor="verificationCode" style={{
+            color: '#718096',
+            fontWeight: '400'
+          }}>Verification Code</label>
+        </div>
+        
+        <div className="form-floating" style={{ marginBottom: '1rem' }}>
+          <input
+            type="password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            className="form-control"
+            style={{
+              width: '100%',
+              padding: '12px 15px',
+              borderRadius: '8px',
+              border: '1px solid #e2e8f0',
+              transition: 'all 0.3s',
+              ':focus': {
+                borderColor: '#667eea',
+                boxShadow: '0 0 0 3px rgba(102, 126, 234, 0.2)'
+              }
+            }}
+            id="newPassword"
+            required
+            placeholder="New password"
+          />
+          <label htmlFor="newPassword" style={{
+            color: '#718096',
+            fontWeight: '400'
+          }}>New Password</label>
+        </div>
+        
+        <div className="form-floating" style={{ marginBottom: '1rem' }}>
+          <input
+            type="password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            className="form-control"
+            style={{
+              width: '100%',
+              padding: '12px 15px',
+              borderRadius: '8px',
+              border: '1px solid #e2e8f0',
+              transition: 'all 0.3s',
+              ':focus': {
+                borderColor: '#667eea',
+                boxShadow: '0 0 0 3px rgba(102, 126, 234, 0.2)'
+              }
+            }}
+            id="confirmPassword"
+            required
+            placeholder="Confirm password"
+          />
+          <label htmlFor="confirmPassword" style={{
+            color: '#718096',
+            fontWeight: '400'
+          }}>Confirm Password</label>
+        </div>
+        
+        {newPassword && confirmPassword && newPassword !== confirmPassword && (
+          <div style={{
+            background: '#fffaf0',
+            color: '#c05621',
+            padding: '10px 15px',
+            borderRadius: '8px',
+            fontSize: '0.85rem',
+            marginBottom: '1rem',
+            display: 'flex',
+            alignItems: 'center'
+          }}>
+            <i className="fas fa-exclamation-triangle" style={{
+              marginRight: '8px'
+            }}></i>
+            Passwords don't match.
+          </div>
+        )}
+      </div>
+      
+      <div style={{ display: 'grid', gap: '1rem' }}>
+        <div style={{ display: 'flex', gap: '1rem' }}>
+          <button 
+            type="button" 
+            style={{
+              flex: '1',
+              padding: '12px',
+              background: 'white',
+              color: '#4a5568',
+              border: '1px solid #e2e8f0',
+              borderRadius: '8px',
+              fontWeight: '500',
+              cursor: 'pointer',
+              transition: 'all 0.3s',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              ':hover': {
+                background: '#f7fafc',
+                borderColor: '#cbd5e0'
+              }
+            }}
+            onClick={() => {
+              setResetStep(1);
+              setResetMessage('');
+            }}
+          >
+            <i className="fas fa-arrow-left" style={{ marginRight: '8px' }}></i>
+            Back
+          </button>
+          <button 
+            type="submit" 
+            style={{
+              flex: '1',
+              padding: '12px',
+              background: newPassword !== confirmPassword ? '#cbd5e0' : 'linear-gradient(135deg, #48bb78 0%, #38a169 100%)',
+              color: 'white',
+              border: 'none',
+              borderRadius: '8px',
+              fontWeight: '500',
+              cursor: newPassword !== confirmPassword ? 'not-allowed' : 'pointer',
+              transition: 'all 0.3s',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              ':hover': newPassword === confirmPassword ? {
+                transform: 'translateY(-2px)',
+                boxShadow: '0 4px 8px rgba(72, 187, 120, 0.3)'
+              } : {}
+            }}
+            disabled={newPassword !== confirmPassword}
+          >
+            <i className="fas fa-check-circle" style={{ marginRight: '8px' }}></i>
+            Reset Password
+          </button>
+        </div>
+      </div>
+    </form>
+  )}
+</div>
+
+{resetStep === 1 && (
+  <div className="modal-footer" style={{
+    background: '#edf2f7',
+    padding: '1rem 2rem',
+    borderTop: '1px solid #e2e8f0',
+    textAlign: 'center'
+  }}>
+    <small style={{
+      color: '#718096',
+      fontSize: '0.8rem',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center'
+    }}>
+      <i className="fas fa-shield-alt" style={{ marginRight: '6px' }}></i>
+      Admin Security - Restricted Access
+    </small>
+  </div>
+)}
+            
           </div>
         </div>
       </div>

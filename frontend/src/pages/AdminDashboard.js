@@ -170,13 +170,13 @@ const handleLogout = () => {
 
           {/* Profile Menu */}
           <Link to="#" className="profile" onClick={toggleProfileMenu}>
-            <img src="https://placehold.co/600x400/png" alt="Profile" />
+            <img src={`https://ui-avatars.com/api/?name=${admin.nom}+${admin.prenom}&background=random`} alt="Profile" />
           </Link>
           <div className={`profile-menu ${profileMenuOpen ? 'show' : ''}`}>
             <ul>
               <li><Link to="/admin/profile">My Profile</Link></li>
               <li><Link to="/admin/settings">Settings</Link></li>
-              <li><Link to="/logout">Log Out</Link></li>
+              <li><Link to="/" onClick={handleLogout}>Log Out</Link></li>
             </ul>
           </div>
         </nav>
