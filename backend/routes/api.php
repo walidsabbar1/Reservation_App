@@ -39,7 +39,12 @@ Route::prefix('admin')->group(function () {
     // Authentication routes
     Route::post('/login', [AdminAuthController::class, 'login']);
     Route::post('/logout', [AdminAuthController::class, 'logout'])->middleware('auth:admin');
-
+    Route::middleware('auth:admin')->get('/verify-token', function (Request $request) {
+            return response()->json([
+                'admin' => $request->user(),
+                'valid' => true
+            ]);
+        });
     // Protected admin routes
     Route::middleware('auth:admin')->group(function() {
         Route::get('/user', function(Request $request) {
@@ -47,6 +52,8 @@ Route::prefix('admin')->group(function () {
         });
     });
 });
+
+
 
 
 
