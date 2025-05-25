@@ -68,7 +68,7 @@ import '@fortawesome/fontawesome-free/css/brands.min.css';
 
 // end imad 69
 //walid 70
-
+import Profile from "./pages/Profile";
 
 
 
@@ -458,19 +458,14 @@ function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
         {/* khadija code 446 */}
         {/* walid code 454 */}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+        <Route 
+          path="/profile" 
+          element={
+            <ProtectedRoute user={user} requiredRole="user">
+              <Profile />
+            </ProtectedRoute>
+          } 
+        />
 
 
 
