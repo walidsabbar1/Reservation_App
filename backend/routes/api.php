@@ -417,6 +417,12 @@ Route::middleware('auth:sanctum')->get('/verify-token', function (Request $reque
 
 ## anass code :
 
+Route::middleware('auth:sanctum')->put('/user', function (Request $request) {
+    $user = $request->user();
+    $user->update($request->only('name', 'prenom', 'tele'));
+    return response()->json($user);
+});
+
 
 
 
