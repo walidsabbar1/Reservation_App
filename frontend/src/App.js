@@ -25,7 +25,7 @@ import '@fortawesome/fontawesome-free/css/solid.min.css';
 import '@fortawesome/fontawesome-free/css/regular.min.css';
 import '@fortawesome/fontawesome-free/css/brands.min.css';
 // khadija 27
-
+import AdminProfile from "./pages/AdminProfile";
 
 
 
@@ -68,7 +68,7 @@ import '@fortawesome/fontawesome-free/css/brands.min.css';
 
 // end imad 69
 //walid 70
-
+import Profile from "./pages/Profile";
 
 
 
@@ -117,10 +117,10 @@ function App() {
         // Check admin auth
         const adminToken = localStorage.getItem('adminToken');
         if (adminToken) {
-          const response = await API.get('/admin/user', {
+          const response = await API.get('/admin/verify-token', {
             headers: { Authorization: `Bearer ${adminToken}` }
           });
-          setAdmin(response.data);
+          setAdmin(response.data.admin);
         }
       } catch (error) {
         localStorage.removeItem('token');
@@ -394,6 +394,7 @@ function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
           <Route index element={<AdminHome />} />
           <Route path="users" element={<AdminUsers />} />
           <Route path="admins" element={<AdminAdmins />} />
+          <Route path="profile"  element={<AdminProfile admin={admin}/>} />
         </Route>
         <Route 
           path="/testadmin" 
@@ -455,23 +456,17 @@ function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
 
 
 
-
         {/* khadija code 446 */}
         {/* walid code 454 */}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+        <Route 
+          path="/profile" 
+          element={
+            <ProtectedRoute user={user} requiredRole="user">
+              <Profile />
+            </ProtectedRoute>
+          } 
+        />
 
 
 

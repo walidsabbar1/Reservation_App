@@ -40,6 +40,14 @@ Route::prefix('admin')->group(function () {
     Route::post('/login', [AdminAuthController::class, 'login']);
     Route::post('/logout', [AdminAuthController::class, 'logout'])->middleware('auth:sanctum');
 
+  
+    Route::middleware('auth:admin')->get('/verify-token', function (Request $request) {
+            return response()->json([
+                'admin' => $request->user(),
+                'valid' => true
+            ]);
+        });
+
     // Protected admin routes
     Route::middleware('auth:admin')->group(function() {
         Route::get('/user', function(Request $request) {
@@ -47,6 +55,8 @@ Route::prefix('admin')->group(function () {
         });
     });
 });
+
+
 
 
 
@@ -378,6 +388,12 @@ Route::middleware('auth:sanctum')->get('/admin/user', function (Request $request
 
 
 
+
+Route::middleware('auth:sanctum')->put('/user', function (Request $request) {
+    $user = $request->user();
+    $user->update($request->only('name', 'prenom', 'tele'));
+    return response()->json($user);
+});
 
 
 
