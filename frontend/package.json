@@ -16,10 +16,12 @@
     "axios": "^1.8.4",
     "bootstrap": "^5.3.6",
     "boxicons": "^2.1.4",
+    "exceljs": "^4.4.0",
     "jquery": "^3.7.1",
     "jspdf": "^3.0.1",
     "jspdf-autotable": "^5.0.2",
     "lightbox2": "^2.11.5",
+    "lucide-react": "^0.511.0",
     "owl.carousel": "^2.3.4",
     "qrcode": "^1.5.4",
     "qrcode.react": "^4.2.0",
@@ -34,7 +36,9 @@
     "slick-carousel": "^1.8.1",
     "styled-components": "^6.1.18",
     "swiper": "^11.2.6",
-    "web-vitals": "^2.1.4"
+    "web-vitals": "^2.1.4",
+    "xlsx": "^0.18.5",
+    "zxcvbn": "^4.4.2"
   },
   "scripts": {
     "start": "react-scripts start",

@@ -318,75 +318,13 @@ Route::middleware('auth:sanctum')->get('/admin/user', function (Request $request
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+Route::middleware('auth:sanctum')->group(function () {
+    // Mettre à jour le profil de l'utilisateur connecté
+    Route::put('/user/profile', [UserController::class, 'updateProfile']);
+    
+    // Supprimer le compte de l'utilisateur connecté
+    Route::delete('/user', [UserController::class, 'destroyCurrentUser']);
+});
 
 
 Route::middleware('auth:sanctum')->put('/user', function (Request $request) {
