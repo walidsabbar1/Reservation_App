@@ -182,7 +182,7 @@ function App() {
   };
 
   if (loading) {
-    return <div>Loading...</div>;
+    return <div></div>;
   }
 
 
@@ -313,7 +313,6 @@ function App() {
     </>
   );
 }
-
 
 function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
   const location = useLocation();
