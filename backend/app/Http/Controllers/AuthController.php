@@ -98,5 +98,27 @@ class AuthController extends Controller
         return response()->json(['message' => 'Mot de passe réinitialisé avec succès']);
     }
 
+    public function register(Request $request)
+{
+    $validated = $request->validate([
+        'name' => 'required|string|max:255',
+        'prenom' => 'required|string|max:255',
+        'email' => 'required|string|email|max:255|unique:users',
+        'password' => 'required|string|min:8|confirmed',
+    ]);
+
+    $user = User::create([
+        'name' => $validated['name'],
+        'prenom' => $validated['prenom'],
+        'email' => $validated['email'],
+        'password' =>$validated['password'],
+    ]);
+
+    return response()->json([
+        'message' => 'User registered successfully',
+        'user' => $user
+    ], 201);
+}
+
 
 }

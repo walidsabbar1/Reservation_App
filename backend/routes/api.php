@@ -176,11 +176,20 @@ Route::middleware('auth:sanctum')->get('/admin/user', function (Request $request
 });
 
 
+Route::prefix('admin')->group(function () {
+    Route::post('/send-reset-code', [AdminAuthController::class, 'sendResetCode']);
+    Route::post('/reset-password', [AdminAuthController::class, 'resetPassword']);
+});
 
+Route::post('/register', [AuthController::class, 'register']);
 
+// routes/api.php
 
+use App\Http\Controllers\FaqController;
 
-
+Route::get('/faqs/categories', [FaqController::class, 'categories']);
+Route::get('/faqs', [FaqController::class, 'index']);
+Route::get('/faqs/search', [FaqController::class, 'search']);
 
 
 

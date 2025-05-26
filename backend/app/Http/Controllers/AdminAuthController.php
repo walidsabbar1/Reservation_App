@@ -9,6 +9,10 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\PasswordAdminResetMail;
+use Carbon\Carbon;
+
 
 class AdminAuthController extends Controller
 {
@@ -46,73 +50,61 @@ class AdminAuthController extends Controller
         ]);
     }
 
-    public function sendResetCode(Request $request)
+     public function sendResetCode(Request $request)
     {
         $request->validate(['email' => 'required|email']);
-
+        
         $admin = Administrateur::where('email', $request->email)->first();
-
+        
         if (!$admin) {
             return response()->json([
-                'message' => 'No admin found with this email'
+                'success' => false,
+                'message' => 'Aucun administrateur trouvé avec cette adresse email.'
             ], 404);
         }
-
-        // Generate and save verification code (6 digits)
-        $code = str_pad(mt_rand(0, 999999), 6, '0', STR_PAD_LEFT);
-        $admin->verification_code = Hash::make($code);
-        $admin->verification_code_expires_at = now()->addMinutes(30);
+        
+        $code = Str::random(6); // Generate a 6-digit code
+        $admin->code = $code;
+        $admin->expires_at = Carbon::now()->addMinutes(5); // Code expires in 30 minutes
         $admin->save();
-
-        // TODO: Send email with verification code
-        // Mail::to($admin->email)->send(new AdminPasswordResetMail($code));
-
+        
+        // Send email with the code
+        Mail::to($admin->email)->send(new PasswordAdminResetMail($code));
+        
         return response()->json([
-            'message' => 'Verification code sent to admin email'
+            'success' => true,
+            'message' => 'Un code de vérification a été envoyé à votre adresse email administrateur'
         ]);
     }
-
+    
     public function resetPassword(Request $request)
     {
         $request->validate([
             'email' => 'required|email',
-            'verification_code' => 'required|string',
-            'new_password' => 'required|string|min:8|confirmed'
+            'code' => 'required|string',
+            'password' => 'required|string|min:8|confirmed',
         ]);
-
-        $admin = Administrateur::where('email', $request->email)->first();
-
+        
+        $admin = Administrateur::where('email', $request->email)
+            ->where('code', $request->code)
+            ->where('expires_at', '>', Carbon::now())
+            ->first();
+            
         if (!$admin) {
             return response()->json([
-                'message' => 'No admin found with this email'
-            ], 404);
-        }
-
-        // Verify code
-        if (!Hash::check($request->verification_code, $admin->verification_code)) {
-            return response()->json([
-                'message' => 'Invalid verification code'
+                'success' => false,
+                'message' => 'Code de vérification invalide ou expiré'
             ], 400);
         }
-
-        // Check if code is expired
-        if ($admin->verification_code_expires_at < now()) {
-            return response()->json([
-                'message' => 'Verification code has expired'
-            ], 400);
-        }
-
-        // Update password
-        $admin->mot_de_passe = Hash::make($request->new_password);
-        $admin->verification_code = null;
-        $admin->verification_code_expires_at = null;
+        
+        $admin->mot_de_passe = Hash::make($request->password);
+        $admin->code = null;
+        $admin->expires_at = null;
         $admin->save();
-
-        // Invalidate all tokens
-        $admin->tokens()->delete();
-
+        
         return response()->json([
-            'message' => 'Admin password reset successfully'
+            'success' => true,
+            'message' => 'Mot de passe réinitialisé avec succès'
         ]);
     }
 }

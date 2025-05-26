@@ -85,7 +85,7 @@
         </div>
         
         <div class="footer">
-            <p>© {{ date('Y') }} Votre Société. Tous droits réservés.</p>
+            <p>© {{ date('Y') }} OFPPT. Tous droits réservés.</p>
             <p>
                 <a href="{{ url('/') }}" style="color: #3498db; text-decoration: none;">Visitez notre site</a> | 
                 <a href="{{ url('/contact') }}" style="color: #3498db; text-decoration: none;">Contactez-nous</a> | 
