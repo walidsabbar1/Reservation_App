@@ -21,6 +21,7 @@ const AdminUsers = () => {
     email: '',
     tele: ''
   });
+  
   const [searchTerm, setSearchTerm] = useState('');
   const [exportDropdown, setExportDropdown] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
