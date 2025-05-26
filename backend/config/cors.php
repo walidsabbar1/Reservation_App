@@ -15,11 +15,11 @@ return [
     |
     */
 
-    'paths' => ['api/*', 'sanctum/csrf-cookie'],
+    'paths' => ['api/*', 'sanctum/csrf-cookie' ],
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['http://localhost:3000','http://192.168.178.122:3000'],
+    'allowed_origins' => ['http://localhost:3000', 'https://*.ngrok-free.app'],
 
     'allowed_origins_patterns' => [],
 

@@ -119,7 +119,10 @@ function AdminLogin({ onAdminLogin }) {
       'The password must be at least 8 characters.': "Le mot de passe doit contenir au moins 8 caractères",
       'Password reset failed': "Échec de la réinitialisation du mot de passe",
       'Failed to send verification code': "Échec de l'envoi du code de vérification",
-      'Invalid admin credentials': "Identifiants administrateur invalides"
+      'Passwords don\'t match.': "Les mots de passe ne correspondent pas",
+      'Passwords don\'t match': "Les mots de passe ne correspondent pas",
+      'Invalid admin credentials': "Identifiants administrateur invalides",
+      'Invalid or expired verification code': "Code de vérification invalide ou expiré", 
     };
 
     for (const [english, french] of Object.entries(translations)) {
@@ -132,37 +135,46 @@ function AdminLogin({ onAdminLogin }) {
   };
 
   const handleSendCode = async (e) => {
-    e.preventDefault();
-    setResetMessage('');
-    try {
-      // API call to send verification code for admin
-      await API.post('/admin/send-reset-code', { email: resetEmail });
+  e.preventDefault();
+  setResetMessage('');
+  try {
+    const response = await API.post('/admin/send-reset-code', { 
+      email: resetEmail 
+    });
+    
+    if (response.data.success) {
       setResetMessage('success: Un code de vérification a été envoyé à votre adresse email administrateur.');
       setResetStep(2);
-    } catch (err) {
-      const errorMessage = err.response?.data?.message || "Échec de l'envoi du code de vérification";
-      setResetMessage('error:' + translateErrorMessage(errorMessage));
+    } else {
+      setResetMessage('error: ' + translateErrorMessage(response.data.message));
     }
-  };
+  } catch (err) {
+    const errorMessage = err.response?.data?.message || 
+                        err.response?.data?.error || 
+                        "Échec de l'envoi du code de vérification";
+    setResetMessage('error: ' + translateErrorMessage(errorMessage));
+  }
+};
 
-  const handleResetPassword = async (e) => {
-    e.preventDefault();
-    setResetMessage('');
+const handleResetPassword = async (e) => {
+  e.preventDefault();
+  setResetMessage('');
+  
+  if (newPassword !== confirmPassword) {
+    setResetMessage('error: Les mots de passe ne correspondent pas.');
+    return;
+  }
+  
+  try {
+    const response = await API.post('/admin/reset-password', { 
+      email: resetEmail,
+      code: verificationCode,
+      password: newPassword,
+      password_confirmation: confirmPassword
+    });
     
-    if (newPassword !== confirmPassword) {
-      setResetMessage('error: Les mots de passe ne correspondent pas.');
-      return;
-    }
-    
-    try {
-      const res = await axios.post('http://localhost:8000/api/admin/reset-password', { 
-        email: resetEmail,
-        verification_code: verificationCode,
-        new_password: newPassword,
-        new_password_confirmation: confirmPassword
-      });
-      
-      setResetMessage('success:Votre mot de passe administrateur a été réinitialisé avec succès !');
+    if (response.data.success) {
+      setResetMessage('success: Votre mot de passe administrateur a été réinitialisé avec succès !');
       setTimeout(() => {
         setForgotPassword(false);
         setResetStep(1);
@@ -171,11 +183,16 @@ function AdminLogin({ onAdminLogin }) {
         setNewPassword('');
         setConfirmPassword('');
       }, 2000);
-    } catch (err) {
-      const errorMessage = err.response?.data?.message || "Échec de la réinitialisation du mot de passe";
-      setResetMessage('error:' + translateErrorMessage(errorMessage));
+    } else {
+      setResetMessage('error: ' + translateErrorMessage(response.data.message));
     }
-  };
+  } catch (err) {
+    const errorMessage = err.response?.data?.message || 
+                        err.response?.data?.error || 
+                        "Échec de la réinitialisation du mot de passe";
+    setResetMessage('error: ' + translateErrorMessage(errorMessage));
+  }
+};
 
   return (
     <div className="admin-login-container">
@@ -192,7 +209,7 @@ function AdminLogin({ onAdminLogin }) {
       </svg>
     </span>
   </div>
-  <span className="homepage-btn-text">Back</span>
+  <span className="homepage-btn-text">Retour</span>
 </button>
       {/* Main Login Card */}
       <div className="card" style={{
@@ -216,7 +233,7 @@ function AdminLogin({ onAdminLogin }) {
             fontSize: '1.8rem'
           }}>
             <i className="fas fa-shield-alt" style={{ marginRight: '10px' }}></i>
-            Admin Portal
+            Portail d'administration
           </h2>
           <p style={{
             opacity: 0.9,
@@ -225,7 +242,7 @@ function AdminLogin({ onAdminLogin }) {
             fontWeight: '300',
             color: 'white',
           }}>
-            Secure access to administration interface
+            Accès sécurisé à l'interface d'administration
           </p>
         </div>
         
@@ -262,7 +279,7 @@ function AdminLogin({ onAdminLogin }) {
                     boxShadow: '0 0 0 3px rgba(102, 126, 234, 0.2)'
                   }
                 }}
-                placeholder="Enter admin email"
+                placeholder="Entrer votre email"
                 onChange={(e) => setEmail(e.target.value)}
                 value={email}
                 required
@@ -275,7 +292,7 @@ function AdminLogin({ onAdminLogin }) {
                 marginBottom: '0.5rem',
                 fontWeight: '500',
                 color: '#555'
-              }}>Password</label>
+              }}>Mot de passe</label>
               <input
                 type="password"
                 className="form-control"
@@ -290,7 +307,7 @@ function AdminLogin({ onAdminLogin }) {
                     boxShadow: '0 0 0 3px rgba(102, 126, 234, 0.2)'
                   }
                 }}
-                placeholder="Enter password"
+                placeholder="Entrer votre mot de passe"
                 onChange={(e) => setPassword(e.target.value)}
                 value={password}
                 required
@@ -318,7 +335,7 @@ function AdminLogin({ onAdminLogin }) {
                   }
                 }}
               >
-                Forgot Password?
+                  Mot de passe oublié ?
               </button>
             </div>
             
@@ -328,7 +345,7 @@ function AdminLogin({ onAdminLogin }) {
                 marginBottom: '0.5rem',
                 fontWeight: '500',
                 color: '#555'
-              }}>Verification Code</label>
+              }}>Code de Vérification </label>
               
               <div style={{
                 display: 'flex',
@@ -361,7 +378,7 @@ function AdminLogin({ onAdminLogin }) {
                     }
                   }}
                 >
-                  <i className="bi bi-arrow-clockwise"></i> Refresh
+                  <i className="bi bi-arrow-clockwise"></i> Regénérer
                 </button>
               </div>
               
@@ -379,7 +396,7 @@ function AdminLogin({ onAdminLogin }) {
                     boxShadow: '0 0 0 3px rgba(102, 126, 234, 0.2)'
                   }
                 }}
-                placeholder="Enter verification code"
+                placeholder="Entrer le Code ci-dessous"
                 onChange={(e) => setUserCaptcha(e.target.value)}
                 value={userCaptcha}
                 required
@@ -391,7 +408,7 @@ function AdminLogin({ onAdminLogin }) {
                 className="admin-login-btn"
                 >
                 <i className="fa-solid "></i>
-                Login
+                Se Connecter
                 </button>
           </form>
         </div>
@@ -430,7 +447,7 @@ function AdminLogin({ onAdminLogin }) {
                 fontWeight: '600'
               }}>
                 <i className="fas  me-2"></i>
-                {resetStep === 1 ? 'Admin Password Reset' : 'Set New Password'}
+                {resetStep === 1 ? 'Réinitialisation du mot de passe' : 'Définir un nouveau mot de passe'}
               </h5>
               <button
                 type="button"
@@ -518,7 +535,7 @@ function AdminLogin({ onAdminLogin }) {
             marginRight: '10px',
             marginTop: '2px'
           }}></i>
-          Enter your admin email to receive a verification code.
+          Entrez votre adresse email pour recevoir un code de vérification.
         </p>
         <div className="form-floating" style={{ marginBottom: '1rem' }}>
           <input
@@ -544,7 +561,7 @@ function AdminLogin({ onAdminLogin }) {
           <label htmlFor="resetEmail" style={{
             color: '#718096',
             fontWeight: '400'
-          }}>Admin Email</label>
+          }}>  Entrer votre email </label>
         </div>
       </div>
       <div style={{ display: 'grid', gap: '1rem' }}>
@@ -570,7 +587,7 @@ function AdminLogin({ onAdminLogin }) {
           }}
         >
           <i className="fas fa-paper-plane" style={{ marginRight: '8px' }}></i>
-          Send Verification Code
+          Envoyer le code de vérification
         </button>
       </div>
     </form>
@@ -589,7 +606,7 @@ function AdminLogin({ onAdminLogin }) {
             marginRight: '10px',
             marginTop: '2px'
           }}></i>
-          Enter the verification code and set a new admin password.
+          Entrez le code reçu par email et définissez un nouveau mot de passe.
         </p>
         
         <div className="form-floating" style={{ marginBottom: '1rem' }}>
@@ -616,7 +633,7 @@ function AdminLogin({ onAdminLogin }) {
           <label htmlFor="verificationCode" style={{
             color: '#718096',
             fontWeight: '400'
-          }}>Verification Code</label>
+          }}> Code de vérification</label>
         </div>
         
         <div className="form-floating" style={{ marginBottom: '1rem' }}>
@@ -638,12 +655,12 @@ function AdminLogin({ onAdminLogin }) {
             }}
             id="newPassword"
             required
-            placeholder="New password"
+            placeholder="Nouveau mot de passe"
           />
           <label htmlFor="newPassword" style={{
             color: '#718096',
             fontWeight: '400'
-          }}>New Password</label>
+          }}>Nouveau mot de passe</label>
         </div>
         
         <div className="form-floating" style={{ marginBottom: '1rem' }}>
@@ -665,12 +682,12 @@ function AdminLogin({ onAdminLogin }) {
             }}
             id="confirmPassword"
             required
-            placeholder="Confirm password"
+            placeholder="Confirmer le mot de passe"
           />
           <label htmlFor="confirmPassword" style={{
             color: '#718096',
             fontWeight: '400'
-          }}>Confirm Password</label>
+          }}>Confirmer le mot de passe</label>
         </div>
         
         {newPassword && confirmPassword && newPassword !== confirmPassword && (
@@ -687,7 +704,7 @@ function AdminLogin({ onAdminLogin }) {
             <i className="fas fa-exclamation-triangle" style={{
               marginRight: '8px'
             }}></i>
-            Passwords don't match.
+            Les mots de passe ne correspondent pas. Veuillez réessayer.
           </div>
         )}
       </div>
@@ -720,7 +737,7 @@ function AdminLogin({ onAdminLogin }) {
             }}
           >
             <i className="fas fa-arrow-left" style={{ marginRight: '8px' }}></i>
-            Back
+            Retour
           </button>
           <button 
             type="submit" 
@@ -745,7 +762,7 @@ function AdminLogin({ onAdminLogin }) {
             disabled={newPassword !== confirmPassword}
           >
             <i className="fas fa-check-circle" style={{ marginRight: '8px' }}></i>
-            Reset Password
+            Réinitialiser
           </button>
         </div>
       </div>
