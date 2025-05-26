@@ -43,7 +43,7 @@ import AdminProfile from "./pages/AdminProfile";
 
 //end khadija 43
 //imad 44
-
+import FAQs from "./pages/FAQs";
 
 
 
@@ -182,7 +182,7 @@ function App() {
   };
 
   if (loading) {
-    return <div>Loading...</div>;
+    return <div></div>;
   }
 
 
@@ -314,7 +314,6 @@ function App() {
   );
 }
 
-
 function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
   const location = useLocation();
   
@@ -338,6 +337,8 @@ function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
             </ProtectedRoute>
           } 
         />
+        <Route path="/faqs"element={<FAQs />}/>
+
 
 
 

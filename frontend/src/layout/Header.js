@@ -46,8 +46,9 @@ export const Header = ({ user, onLogout }) => {
               <ul className={`nav ${menuOpen ? "show" : ""}`}>
                 <li className="scroll-to-section"><Link to="/" className="active">Accueil</Link></li>
                 <li className="scroll-to-section"><a href="#services">Services</a></li>
-                <li className="scroll-to-section"><a href="#about">À propos</a></li>
-                <li className="scroll-to-section"><a href="#pricing">Tarification</a></li>
+                <li className="scroll-to-section"><a href="#about">Tarification</a></li>
+                <li className="scroll-to-section"><a href="#pricing">À propos</a></li>
+                <li><Link to="/faqs">Faqs</Link></li>
                 
                 {user ? (
                   <li className="user-actions">
@@ -61,7 +62,7 @@ export const Header = ({ user, onLogout }) => {
                   </li>
                 ) : (
                   <>
-                    <li><Link to="/newsletter">Newsletter</Link></li>
+                    
                     <li>
                       <div className="gradient-button">
                         <Link to="/login">

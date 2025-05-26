@@ -31,7 +31,7 @@ class AdministrateurSeeder extends Seeder
             [
                 'nom' => 'Technicien',
                 'prenom' => 'Support',
-                'email' => 'technicien@ofppt.ma',
+                'email' => 'kolawhmo@gmail.com',
                 'mot_de_passe' => Hash::make('technicien@ofppt.ma'),
                 'tele' => '0634567890',
             ],
