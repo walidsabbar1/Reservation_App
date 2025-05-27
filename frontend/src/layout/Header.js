@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import logo from '../assets/images/Logo-OFPPT.webp';
+import logo from '../assets/images/ldl-logo.png';
 import '../assets/css/Header.css';
 
 export const Header = ({ user, onLogout }) => {
@@ -10,7 +10,7 @@ export const Header = ({ user, onLogout }) => {
 
   const toggleMenu = () => {
     setMenuOpen(prev => !prev);
-  };
+  }; 
 
   const handleLogout = () => {
     onLogout();
@@ -34,7 +34,7 @@ export const Header = ({ user, onLogout }) => {
           <div className="col-12">
             <nav className="main-nav">
               <Link to="/" className="logo">
-                <img src={logo} alt="Hackathon" style={{ height: "70px" }} />
+                <img src={logo} alt="Location des Locaux" style={{height: "70px",marginTop:"10px", marginLeft:"20px"}} />
               </Link>
 
               {/* Mobile Menu Button */}
@@ -45,9 +45,9 @@ export const Header = ({ user, onLogout }) => {
               {/* Navigation Menu */}
               <ul className={`nav ${menuOpen ? "show" : ""}`}>
                 <li className="scroll-to-section"><Link to="/" className="active">Accueil</Link></li>
-                <li className="scroll-to-section"><a href="#services">Services</a></li>
-                <li className="scroll-to-section"><a href="#about">Tarification</a></li>
-                <li className="scroll-to-section"><a href="#pricing">À propos</a></li>
+                <li className="scroll-to-section"><Link to="/Booking">Reserver un local</Link></li>
+                <li className="scroll-to-section"><Link to="/reservations">Mes reservation</Link></li>
+                <li className="scroll-to-section"><Link to="/factures">Mes factures</Link></li>
                 <li><Link to="/faqs">Faqs</Link></li>
                 
                 {user ? (
