@@ -34,7 +34,7 @@ const Home = () => {
                 </div>
                 <div className="col-lg-6">
                   <div className="right-image wow fadeInRight" data-wow-duration="1s" data-wow-delay="0.5s">
-                    <img src={homeimage} alt=""  style={{width:"180%",height:"180%", marginTop:"-50px"}}/>
+                    <img src={homeimage} alt="" style={{marginLeft:"80px", marginTop:"-100px"}}/>
                   </div>
                 </div>
               </div>
