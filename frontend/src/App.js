@@ -27,8 +27,7 @@ import '@fortawesome/fontawesome-free/css/brands.min.css';
 // khadija 27
 import Profile from "./pages/Profile";
 import AdminProfile from "./pages/AdminProfile";
-
-
+import LocalDetails from "./pages/LocalDetails";
 
 
 
@@ -66,15 +65,13 @@ import AdminProfile from "./pages/AdminProfile";
 
 
 
+
 // end imad 69
 //walid 70
 import FAQs from "./pages/FAQs";
 import Reservations from "./pages/Reservation";
 import Invoices from "./pages/Facture";
 import Booking from "./pages/Booking";
-
-
-
 
 
 
@@ -301,9 +298,6 @@ function App() {
 
 
 
-
-
-
   return (
     <>
       <AppContent 
@@ -319,10 +313,7 @@ function App() {
 
 function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
   const location = useLocation();
-  
-
   const hideLayout = location.pathname.startsWith("/admin");
-
   return (
     <>
       {!hideLayout && <Header user={user} onLogout={onLogout} />}
@@ -341,10 +332,6 @@ function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
           } 
         />
         <Route path="/faqs"element={<FAQs />}/>
-
-
-
-
 
 
 
@@ -410,13 +397,13 @@ function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
             </ProtectedRoute>
           } 
         />
-
-
-
-
-
-
-
+        <Route 
+          path="/testlocaldetails" 
+          element={
+              <LocalDetails />
+          } 
+        />
+        
 
 
 
@@ -463,7 +450,7 @@ function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
 
 
         {/* khadija code 446 */}
-        {/* walid code 454 */}
+        {/* walid code 447 */}
 
         <Route 
           path="/profile" 
@@ -506,7 +493,7 @@ function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
 
 
 
-        {/* walid code 499 */}
+        {/* walid code 487 */}
         
       </Routes>
       {!hideLayout && <Footer />}
