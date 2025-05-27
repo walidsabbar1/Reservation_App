@@ -18,8 +18,8 @@ const Home = () => {
                   <div className="left-content show-up header-text wow fadeInLeft" data-wow-duration="1s" data-wow-delay="1s">
                     <div className="row">
                       <div className="col-lg-12">
-                        <h2>Get The Latest App From App Stores</h2>
-                        <p>Chain App Dev is an app landing page HTML5 template based on Bootstrap v5.1.3 CSS layout provided by TemplateMo, a great website to download free CSS templates.</p>
+                        <h2>Trouvez Votre Local Idéal en Quelques Clics</h2>
+                        <p>Notre plateforme vous permet de découvrir et réserver facilement des locaux professionnels ou commerciaux adaptés à vos besoins.</p>
                       </div>
                       <div className="col-lg-12">
                         <div className="white-button first-button scroll-to-section">
