@@ -43,7 +43,6 @@ import AdminProfile from "./pages/AdminProfile";
 
 //end khadija 43
 //imad 44
-import FAQs from "./pages/FAQs";
 
 
 
@@ -69,6 +68,9 @@ import FAQs from "./pages/FAQs";
 
 // end imad 69
 //walid 70
+import FAQs from "./pages/FAQs";
+import Reservations from "./pages/Reservation";
+import Invoices from "./pages/Facture";
 
 
 
@@ -328,6 +330,8 @@ function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
         <Route path="/" element={<Home />} />
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login onLogin={onLogin} />} />
+        <Route path="/reservations" element={<Reservations />} />
+        <Route path="/factures" element={<Invoices />} />
         
         <Route 
           path="/testuser" 

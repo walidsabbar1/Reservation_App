@@ -10,7 +10,7 @@ export const Header = ({ user, onLogout }) => {
 
   const toggleMenu = () => {
     setMenuOpen(prev => !prev);
-  };
+  }; 
 
   const handleLogout = () => {
     onLogout();
@@ -45,9 +45,9 @@ export const Header = ({ user, onLogout }) => {
               {/* Navigation Menu */}
               <ul className={`nav ${menuOpen ? "show" : ""}`}>
                 <li className="scroll-to-section"><Link to="/" className="active">Accueil</Link></li>
-                <li className="scroll-to-section"><a href="#services">Services</a></li>
-                <li className="scroll-to-section"><a href="#about">Tarification</a></li>
-                <li className="scroll-to-section"><a href="#pricing">À propos</a></li>
+                <li className="scroll-to-section"><a href="#services">Reserver un local</a></li>
+                <li className="scroll-to-section"><Link to="/reservations">Mes reservation</Link></li>
+                <li className="scroll-to-section"><Link to="/factures">Mes factures</Link></li>
                 <li><Link to="/faqs">Faqs</Link></li>
                 
                 {user ? (
