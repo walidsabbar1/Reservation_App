@@ -335,8 +335,6 @@ Route::get('/qr-code/{token}', function ($token) {
 ## walid code 303:
 
 
-
-
 Route::middleware('auth:sanctum')->group(function () {
     // Mettre à jour le profil de l'utilisateur connecté
     Route::put('/user/profile', [UserController::class, 'updateProfile']);
@@ -353,8 +351,7 @@ Route::middleware('auth:sanctum')->put('/user', function (Request $request) {
 });
 
 
-
-
+Route::get('/locals', [App\Http\Controllers\LocalController::class, 'index']);
 
 
 

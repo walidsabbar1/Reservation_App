@@ -9,7 +9,7 @@ const Home = () => {
     <>
     
 
-      <div className="main-banner wow fadeIn" id="top" data-wow-duration="1s" data-wow-delay="0.5s">
+      <div className="main-banner wow fadeIn" id="top" data-wow-duration="1s" data-wow-delay="0.5s" >
         <div className="container">
           <div className="row">
             <div className="col-lg-12">
@@ -20,14 +20,6 @@ const Home = () => {
                       <div className="col-lg-12">
                         <h2>Trouvez Votre Local Idéal en Quelques Clics</h2>
                         <p>Notre plateforme vous permet de découvrir et réserver facilement des locaux professionnels ou commerciaux adaptés à vos besoins.</p>
-                      </div>
-                      <div className="col-lg-12">
-                        <div className="white-button first-button scroll-to-section">
-                          <a href="#contact">Free Quote <i className="fab fa-apple"></i></a>
-                        </div>
-                        <div className="white-button scroll-to-section">
-                          <a href="#contact">Free Quote <i className="fab fa-google-play"></i></a>
-                        </div>
                       </div>
                     </div>
                   </div>

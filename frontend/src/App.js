@@ -331,9 +331,6 @@ function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
         <Route path="/" element={<Home />} />
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login onLogin={onLogin} />} />
-        <Route path="/reservations" element={<Reservations />} />
-        <Route path="/factures" element={<Invoices />} />
-        <Route path="/Booking" element={<Booking />} />
         
         <Route 
           path="/testuser" 
@@ -476,7 +473,10 @@ function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
             </ProtectedRoute>
           } 
         />
-
+  
+  <Route path="/reservations" element={<Reservations />} />
+        <Route path="/factures" element={<Invoices />} />
+        <Route path="/Booking" element={<Booking />} />
 
 
 

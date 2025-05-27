@@ -7,8 +7,7 @@
   
   /* Hero Search Section */
   .hero-search {
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.9) 0%, rgba(139, 92, 246, 0.9) 100%),
-      url("") center / cover;
+    background: whitesmoke;
     padding: var(--spacing-2xl) var(--spacing-xl);
     color: white;
     position: relative;
