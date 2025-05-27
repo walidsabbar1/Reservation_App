@@ -1,10 +1,11 @@
 "use client"
-
+import { useNavigate } from 'react-router-dom';
 import { useState, useEffect } from "react"
 import { Search, MapPin, Users, Star, Filter, SlidersHorizontal, Heart, Eye } from "lucide-react"
 import "../assets/css/SearchDashboard.css"
 
 export default function Dashboard() {
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedCategory, setSelectedCategory] = useState("all")
   const [selectedDate, setSelectedDate] = useState("")
@@ -289,10 +290,13 @@ export default function Dashboard() {
                       </div>
 
                       <div className="venue-actions">
-                        <button className="btn btn-ghost">
-                          <Eye size={16} />
-                          Voir
-                        </button>
+                        <button 
+    className="btn btn-ghost"
+    onClick={() => navigate(`/localdetails/${local.id}`)}
+  >
+    <Eye size={16} />
+    Voir
+  </button>
                         <button
                           className={`btn ${local.is_active ? "btn-primary" : "btn-disabled"}`}
                           disabled={!local.is_active}

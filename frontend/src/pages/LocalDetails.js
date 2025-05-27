@@ -1,7 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useParams } from 'react-router-dom';
 import '../assets/css/localdetails.css';
 
 const LocalDetails = () => {
+  const { id } = useParams();
+  const [localData, setLocalData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [selectedImage, setSelectedImage] = useState(0);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -12,66 +17,28 @@ const LocalDetails = () => {
   const [displayedYear, setDisplayedYear] = useState(new Date().getFullYear());
   const [selectionStartMonth, setSelectionStartMonth] = useState(null);
 
-  const localData = {
-    id: 1,
-    name: 'Modern Conference Room',
-    description: 'A spacious conference room with modern amenities, perfect for business meetings, presentations, and team gatherings.',
-    category: {
-      id: 2,
-      name: 'Conference Room'
-    },
-    capacity: 20,
-    price_per_hour: 25,
-    price_per_day: 150,
-    opening_time: '08:00:00',
-    closing_time: '20:00:00',
-    address: '123 Business Center',
-    city: 'Downtown',
-    zip_code: '10001',
-    latitude: 40.7128,
-    longitude: -74.0060,
-    is_active: true,
-    admin: {
-      id_admin: 1,
-      name: 'Admin User'
-    },
-    equipment: [
-      { id: 1, name: 'Projector' },
-      { id: 2, name: 'Whiteboard' },
-      { id: 3, name: 'Video Conferencing' }
-    ],
-    images: [
-      { id: 1, image_url: '/images/locals/local1.jpg', is_primary: true, order: 1 },
-      { id: 2, image_url: '/images/locals/local2.jpg', is_primary: false, order: 2 },
-      { id: 3, image_url: '/images/locals/local3.jpg', is_primary: false, order: 3 },
-      { id: 4, image_url: '/images/locals/local4.jpg', is_primary: false, order: 4 },
-      { id: 5, image_url: '/images/locals/local5.jpg', is_primary: false, order: 5 }
-    ],
-    reservations: [
-      { 
-        id: 1, 
-        start_time: '2023-06-15 09:00:00', 
-        end_time: '2023-06-15 17:00:00',
-        status: 'confirmed'
-      },
-      { 
-        id: 2, 
-        start_time: '2023-06-16 10:00:00', 
-        end_time: '2023-06-16 14:00:00',
-        status: 'confirmed'
-      },
-      { 
-        id: 3, 
-        start_time: '2023-06-20 08:00:00', 
-        end_time: '2023-06-21 20:00:00',
-        status: 'confirmed'
+  useEffect(() => {
+    const fetchLocalData = async () => {
+      try {
+        const response = await fetch(`/api/locals/${id}`);
+        if (!response.ok) {
+          throw new Error('Failed to fetch local data');
+        }
+        const data = await response.json();
+        setLocalData(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
       }
-    ],
-    reviews: [
-      { id: 1, rating: 5, comment: 'Excellent space for our team meeting', user_name: 'John D.' },
-      { id: 2, rating: 4, comment: 'Great location and amenities', user_name: 'Sarah M.' }
-    ]
-  };
+    };
+
+    fetchLocalData();
+  }, [id]);
+
+  if (loading) return <div className="loading">Loading...</div>;
+  if (error) return <div className="error">Error: {error}</div>;
+  if (!localData) return <div>No local found</div>;
 
 
 

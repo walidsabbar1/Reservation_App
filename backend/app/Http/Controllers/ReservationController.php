@@ -6,86 +6,69 @@ use App\Models\Reservation;
 use App\Models\Local;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class ReservationController extends Controller
 {
-    // Create a new reservation
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'local_id' => 'required|exists:locals,id',
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after_or_equal:start_date',
-            'start_time' => 'required|date_format:H:i',
-            'end_time' => 'required|date_format:H:i|after:start_time',
+            'start_time' => 'required|date',
+            'end_time' => 'required|date|after:start_time',
+            'user_id' => 'required|exists:users,id',
         ]);
 
         if ($validator->fails()) {
-            return response()->json($validator->errors(), 400);
+            return response()->json($validator->errors(), 422);
         }
 
-        $local = Local::findOrFail($request->local_id);
-
-        // Combine date and time
-        $startDateTime = $request->start_date . ' ' . $request->start_time;
-        $endDateTime = $request->end_date . ' ' . $request->end_time;
-
-        // Check if local is available for these dates
-        $conflictingReservations = Reservation::where('local_id', $local->id)
-            ->where(function($query) use ($startDateTime, $endDateTime) {
-                $query->whereBetween('start_time', [$startDateTime, $endDateTime])
-                      ->orWhereBetween('end_time', [$startDateTime, $endDateTime])
-                      ->orWhere(function($query) use ($startDateTime, $endDateTime) {
-                          $query->where('start_time', '<=', $startDateTime)
-                                ->where('end_time', '>=', $endDateTime);
+        // Check for availability
+        $conflictingReservations = Reservation::where('local_id', $request->local_id)
+            ->where(function($query) use ($request) {
+                $query->whereBetween('start_time', [$request->start_time, $request->end_time])
+                      ->orWhereBetween('end_time', [$request->start_time, $request->end_time])
+                      ->orWhere(function($q) use ($request) {
+                          $q->where('start_time', '<', $request->start_time)
+                            ->where('end_time', '>', $request->end_time);
                       });
             })
-            ->where('status', 'confirmed')
-            ->count();
+            ->where('status', '!=', 'cancelled')
+            ->exists();
 
-        if ($conflictingReservations > 0) {
-            return response()->json(['message' => 'The local is not available for the selected dates'], 409);
-        }
-
-        // Check opening hours
-        $openingTime = strtotime($local->opening_time);
-        $closingTime = strtotime($local->closing_time);
-        $startTime = strtotime($request->start_time);
-        $endTime = strtotime($request->end_time);
-
-        if ($startTime < $openingTime || $endTime > $closingTime) {
-            return response()->json(['message' => 'Reservation time must be within local opening hours'], 400);
+        if ($conflictingReservations) {
+            return response()->json(['message' => 'The selected dates are not available'], 409);
         }
 
         // Calculate price
-        $days = (strtotime($request->end_date) - strtotime($request->start_date)) / (60 * 60 * 24) + 1;
-        $price = $days * $local->price_per_day;
+        $local = Local::findOrFail($request->local_id);
+        $start = new \DateTime($request->start_time);
+        $end = new \DateTime($request->end_time);
+        $hours = $end->diff($start)->h;
+        $days = $end->diff($start)->days;
+
+        $price = $days > 1 ? $local->price_per_day * $days : $local->price_per_hour * $hours;
 
         // Create reservation
         $reservation = Reservation::create([
-            'local_id' => $local->id,
-            'user_id' => Auth::id(),
-            'start_time' => $startDateTime,
-            'end_time' => $endDateTime,
-            'price' => $price,
-            'status' => 'pending_payment'
+            'reservation_number' => 'RES-' . Str::random(8),
+            'user_id' => $request->user_id,
+            'local_id' => $request->local_id,
+            'start_time' => $request->start_time,
+            'end_time' => $request->end_time,
+            'status' => 'pending',
+            'price_total' => $price,
+            'payment_required' => $price > 0,
         ]);
 
-        return response()->json([
-            'message' => 'Reservation created successfully',
-            'reservation' => $reservation,
-            'payment_url' => '/payment/' . $reservation->id
-        ], 201);
+        return response()->json($reservation, 201);
     }
 
-    // Get user's reservations
-    public function userReservations()
+    public function getLocalReservations($localId)
     {
-        $reservations = Reservation::with('local')
-            ->where('user_id', Auth::id())
-            ->orderBy('start_time', 'desc')
-            ->get();
+        $reservations = Reservation::where('local_id', $localId)
+            ->where('status', 'confirmed')
+            ->get(['start_time', 'end_time']);
 
         return response()->json($reservations);
     }
