@@ -153,6 +153,8 @@ Route::prefix('admin')->group(function () {
 
 
 
+
+
 ## end khadija code :
 
 ## imad code :
@@ -192,10 +194,18 @@ Route::get('/faqs', [FaqController::class, 'index']);
 Route::get('/faqs/search', [FaqController::class, 'search']);
 
 
+Route::post('/login/qrcode', [AuthController::class, 'qrCodeLogin']);
 
+use Illuminate\Support\Facades\Response;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
-
-
+Route::get('/qr-code/{token}', function ($token) {
+    return Response::make(
+        QrCode::format('png')->size(200)->generate($token),
+        200,
+        ['Content-Type' => 'image/png']
+    );
+})->name('qr.code');
 
 
 

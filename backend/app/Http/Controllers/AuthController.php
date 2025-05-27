@@ -10,7 +10,8 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\PasswordResetMail;
 use Carbon\Carbon;
-
+use App\Mail\QrCodeMail;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 class AuthController extends Controller
 {
     public function login(Request $request)
@@ -98,7 +99,7 @@ class AuthController extends Controller
         return response()->json(['message' => 'Mot de passe réinitialisé avec succès']);
     }
 
-    public function register(Request $request)
+ public function register(Request $request)
 {
     $validated = $request->validate([
         'name' => 'required|string|max:255',
@@ -107,18 +108,56 @@ class AuthController extends Controller
         'password' => 'required|string|min:8|confirmed',
     ]);
 
+    // Generate a unique token for QR code
+    $qrToken = Str::random(40);
+    $now = Carbon::now();
+
     $user = User::create([
         'name' => $validated['name'],
         'prenom' => $validated['prenom'],
         'email' => $validated['email'],
-        'password' =>$validated['password'],
+        'password' => $validated['password'],
+        'qr_code_token' => $qrToken,
+        'qr_code_generated_at' => $now
     ]);
+
+    // Send email with QR code
+    Mail::to($user->email)->send(new QrCodeMail($qrToken, $user->name));
 
     return response()->json([
         'message' => 'User registered successfully',
-        'user' => $user
+        'user' => $user,
+        'qr_token' => $qrToken // Send token to frontend for immediate display
     ], 201);
 }
+
+    // Add this new method for QR code login
+    public function qrCodeLogin(Request $request)
+    {
+        $request->validate([
+            'qr_token' => 'required|string'
+        ]);
+
+        $user = User::where('qr_code_token', $request->qr_token)->first();
+
+        if (!$user) {
+            return response()->json([
+                'message' => 'QR code invalide'
+            ], 401);
+        }
+
+        // Generate token
+        $token = $user->createToken('auth_token')->plainTextToken;
+        
+        // Update last login time
+        $user->update(['last_login_at' => Carbon::now()]);
+
+        return response()->json([
+            'token' => $token,
+            'user' => $user->only(['id', 'name', 'prenom', 'email', 'tele']),
+            'message' => 'Connexion réussie'
+        ]);
+    }
 
 
 }
