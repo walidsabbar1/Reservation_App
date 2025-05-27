@@ -21,6 +21,8 @@ class User extends Authenticatable
         'reset_code_expires_at',
         'email_verified_at',
         'remember_token',
+        'qr_code_token', 'last_login_at',
+        'qr_code_generated_at'
     ];
 
     

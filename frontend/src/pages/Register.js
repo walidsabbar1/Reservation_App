@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import API from '../components/Api';
 import '../assets/css/dirEspace.css';
 import { useAuth } from '../components/AuthContext';
-import zxcvbn from 'zxcvbn'; // For password strength meter
+import zxcvbn from 'zxcvbn';
+import { QRCodeSVG } from 'qrcode.react';
 
 function Register() {
   const [formData, setFormData] = useState({
@@ -17,6 +18,8 @@ function Register() {
   const [message, setMessage] = useState(null);
   const [passwordStrength, setPasswordStrength] = useState(0);
   const [showPassword, setShowPassword] = useState(false);
+  const [qrCodeToken, setQrCodeToken] = useState(null);
+  const [showQrModal, setShowQrModal] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -51,14 +54,13 @@ function Register() {
     try {
       const response = await API.post('/register', formData);
       
+      setQrCodeToken(response.data.qr_token);
+      setShowQrModal(true);
+      
       setMessage({
         type: 'success',
-        text: "Inscription réussie ! Redirection vers la page de connexion..."
+        text: "Inscription réussie ! Un QR code a été envoyé à votre email."
       });
-
-      setTimeout(() => {
-        navigate('/login');
-      }, 2000);
 
     } catch (err) {
       const errorMessage = err.response?.data?.message || 
@@ -249,7 +251,6 @@ function Register() {
                       <span style={{ color: getPasswordStrengthColor() }}>
                         {getPasswordStrengthText()}
                       </span>
-                       
                     </small>
                   </div>
                 )}
@@ -313,6 +314,56 @@ function Register() {
           </div>
         </div>
       </div>
+
+      {/* QR Code Modal */}
+      {showQrModal && (
+        <div className="modal fade show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)', position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, zIndex: 1050 }}>
+          <div className="modal-dialog modal-dialog-centered">
+            <div className="modal-content">
+              <div className="modal-header">
+                <h5 className="modal-title">Votre QR Code de connexion</h5>
+                <button 
+                  type="button" 
+                  className="btn-close" 
+                  onClick={() => setShowQrModal(false)}
+                ></button>
+              </div>
+              <div className="modal-body text-center">
+                <p className="mb-4">
+                  Scannez ce QR code avec notre application mobile pour vous connecter facilement.
+                  <br />
+                  Nous l'avons également envoyé à votre email.
+                </p>
+                <div className="d-flex justify-content-center p-3 bg-light rounded">
+                  <QRCodeSVG 
+                    value={qrCodeToken} 
+                    size={200}
+                    level="H"
+                    includeMargin={true}
+                  />
+                </div>
+                <div className="mt-3">
+                  <small className="text-muted">
+                    Conservez ce QR code en sécurité comme votre mot de passe
+                  </small>
+                </div>
+              </div>
+              <div className="modal-footer">
+                <button 
+                  type="button" 
+                  className="btn btn-primary"
+                  onClick={() => {
+                    setShowQrModal(false);
+                    navigate('/login');
+                  }}
+                >
+                  Continuer
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
