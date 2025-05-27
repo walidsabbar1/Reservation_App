@@ -71,6 +71,7 @@ import AdminProfile from "./pages/AdminProfile";
 import FAQs from "./pages/FAQs";
 import Reservations from "./pages/Reservation";
 import Invoices from "./pages/Facture";
+import Booking from "./pages/Booking";
 
 
 
@@ -332,6 +333,7 @@ function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
         <Route path="/login" element={<Login onLogin={onLogin} />} />
         <Route path="/reservations" element={<Reservations />} />
         <Route path="/factures" element={<Invoices />} />
+        <Route path="/Booking" element={<Booking />} />
         
         <Route 
           path="/testuser" 
