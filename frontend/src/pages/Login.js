@@ -6,6 +6,12 @@ import { useAuth } from '../components/AuthContext';
 import axios from 'axios';
 
 function Login() {
+    
+
+  const handleQRCodeLogin = () => {
+   navigate('/testuser');
+
+  };
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -238,7 +244,9 @@ function Login() {
                   <div>{message.text}</div>
                 </div>
               )}
-              
+               <button onClick={handleQRCodeLogin}>
+        Se connecter par QR Code
+      </button>
               <div className="mb-3">
                 <label className="form-label fw-semibold" style={{ fontSize: "1rem" }}>
                   <i className="bi bi-envelope-fill me-2 text-primary"></i>
