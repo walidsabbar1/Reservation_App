@@ -62,3 +62,9 @@
 .profile-icon:hover span {
   color: #0066ff !important;
 }
+
+
+.logo img {
+  height: 70px;
+  filter: drop-shadow(2px 2px 1px rgba(0, 0, 0, 0.2));
+}

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import logo from '../assets/images/Logo-OFPPT.webp';
+import logo from '../assets/images/ldl-logo.png';
 import '../assets/css/Header.css';
 
 export const Header = ({ user, onLogout }) => {
@@ -34,7 +34,8 @@ export const Header = ({ user, onLogout }) => {
           <div className="col-12">
             <nav className="main-nav">
               <Link to="/" className="logo">
-                <img src={logo} alt="Hackathon" style={{ height: "70px" }} />
+                <img src={logo} alt="Location des Locaux" style={{ 
+                  height: "70px"}} />
               </Link>
 
               {/* Mobile Menu Button */}
