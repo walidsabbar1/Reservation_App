@@ -57,7 +57,19 @@ Route::prefix('admin')->group(function () {
 });
 
 
+use App\Http\Controllers\LocalController;
+use App\Http\Controllers\ReservationController;
 
+Route::get('/locals', [LocalController::class, 'index']);
+Route::get('/locals/{id}', [LocalController::class, 'show']);
+
+Route::get('/locals/{localId}/reservations', [ReservationController::class, 'getLocalReservations']);
+Route::post('/reservations', [ReservationController::class, 'store']);
+
+// Add authentication routes if needed
+Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+    return $request->user();
+});
 
 
 

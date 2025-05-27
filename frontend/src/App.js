@@ -403,6 +403,8 @@ function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
               <LocalDetails />
           } 
         />
+        <Route path="/localdetails/:id" element={<LocalDetails />} />
+        
         
 
 
@@ -461,7 +463,7 @@ function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
           } 
         />
   
-  <Route path="/reservations" element={<Reservations />} />
+        <Route path="/reservations" element={<Reservations />} />
         <Route path="/factures" element={<Invoices />} />
         <Route path="/Booking" element={<Booking />} />
 
