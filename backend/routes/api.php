@@ -207,7 +207,7 @@ Route::get('/qr-code/{token}', function ($token) {
     );
 })->name('qr.code');
 
-
+Route::post('/qr-login', [AuthController::class, 'qrLogin']);
 
 
 

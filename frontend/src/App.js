@@ -44,6 +44,7 @@ import AdminProfile from "./pages/AdminProfile";
 //end khadija 43
 //imad 44
 import FAQs from "./pages/FAQs";
+import QRLogin from "./pages/qrlogin";
 
 
 
@@ -338,6 +339,7 @@ function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
           } 
         />
         <Route path="/faqs"element={<FAQs />}/>
+        
 
 
 
