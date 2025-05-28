@@ -370,8 +370,6 @@ Route::get('/locals', [App\Http\Controllers\LocalController::class, 'index']);
 Route::get('/locals/{id}', [LocalController::class, 'show']);
 
 
-
-
 Route::get('/invoices', [InvoiceController::class, 'index']);
 Route::get('/categories', [CategoryController::class, 'index']);
 

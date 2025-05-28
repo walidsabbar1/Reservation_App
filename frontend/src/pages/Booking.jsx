@@ -2,10 +2,14 @@
 
 import { useState, useEffect, useRef } from "react"
 import { Search, MapPin, Users, Star, Filter, SlidersHorizontal, Heart, Eye, Download } from "lucide-react"
+
+import { useNavigate } from 'react-router-dom';
+
 import "../assets/css/SearchDashboard.css"
 import PaymentModal from "./PaymentModal"
 
 export default function Dashboard() {
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedCategory, setSelectedCategory] = useState("all")
   const [selectedDate, setSelectedDate] = useState("")
@@ -467,9 +471,12 @@ export default function Dashboard() {
                       </div>
 
                       <div className="venue-actions">
-                        <button className="btn btn-ghost">
-                          <Eye size={16} />
-                          Voir
+                        <button 
+                            className="btn btn-ghost"
+                            onClick={() => navigate(`/locals/${local.id}`)}
+                        >
+                            <Eye size={16} />
+                            Voir
                         </button>
                         <button
                       className={`btn ${local.is_active ? "btn-primary" : "btn-disabled"}`}
