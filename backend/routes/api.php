@@ -3,6 +3,7 @@
 use App\Http\Controllers\Home\HomepageController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\GererCategoryController;
 
 /*
 |--------------------------------------------------------------------------
@@ -36,6 +37,25 @@ Route::prefix('admin')->group(function () {
     Route::post('/admins', [AdminController::class, 'store']);
     Route::put('/admins/{id}', [AdminController::class, 'update']);
     Route::delete('/admins/{id}', [AdminController::class, 'destroy']);
+
+    // Category Management Routes
+    Route::get('/categories', [GererCategoryController::class, 'index']);
+    Route::post('/categories', [GererCategoryController::class, 'store']);
+    Route::get('/categories/{id}', [GererCategoryController::class, 'show']);
+    Route::put('/categories/{id}', [GererCategoryController::class, 'update']);
+    Route::delete('/categories/{id}', [GererCategoryController::class, 'destroy']);
+
+    // Equipment Management Routes
+    Route::get('/equipment', [GererCategoryController::class, 'indexEquipment']);
+    Route::post('/equipment', [GererCategoryController::class, 'storeEquipment']);
+    Route::get('/equipment/{id}', [GererCategoryController::class, 'showEquipment']);
+    Route::put('/equipment/{id}', [GererCategoryController::class, 'updateEquipment']);
+    Route::delete('/equipment/{id}', [GererCategoryController::class, 'destroyEquipment']);
+    Route::get('/equipment/status/{status}', [GererCategoryController::class, 'getEquipmentByStatus']);
+    Route::get('/equipment/maintenance/schedule', [GererCategoryController::class, 'getMaintenanceSchedule']);
+    Route::put('/equipment/{id}/status', [GererCategoryController::class, 'updateEquipmentStatus']);
+    Route::put('/equipment/{id}/maintenance', [GererCategoryController::class, 'updateMaintenanceDates']);
+
     // Authentication routes
     Route::post('/login', [AdminAuthController::class, 'login']);
     Route::post('/logout', [AdminAuthController::class, 'logout'])->middleware('auth:sanctum');
@@ -54,8 +74,24 @@ Route::prefix('admin')->group(function () {
             return $request->user();
         });
     });
+
+
 });
 
+
+use App\Http\Controllers\LocalController;
+use App\Http\Controllers\ReservationController;
+
+Route::get('/locals', [LocalController::class, 'index']);
+Route::get('/locals/{id}', [LocalController::class, 'show']);
+
+Route::get('/locals/{localId}/reservations', [ReservationController::class, 'getLocalReservations']);
+Route::post('/reservations', [ReservationController::class, 'store']);
+
+// Add authentication routes if needed
+Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+    return $request->user();
+});
 
 
 
@@ -192,19 +228,33 @@ Route::get('/faqs', [FaqController::class, 'index']);
 Route::get('/faqs/search', [FaqController::class, 'search']);
 
 
+Route::post('/login/qrcode', [AuthController::class, 'qrCodeLogin']);
+
+use Illuminate\Support\Facades\Response;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
+
+Route::get('/qr-code/{token}', function ($token) {
+    return Response::make(
+        QrCode::format('png')->size(200)->generate($token),
+        200,
+        ['Content-Type' => 'image/png']
+    );
+})->name('qr.code');
+
+Route::post('/qr-login', [AuthController::class, 'qrLogin']);
 
 
 
+use App\Http\Controllers\GererLocauxController;
 
-
-
-
-
-
-
-
-
-
+Route::prefix('admin')->group(function () {
+    Route::get('/locaux', [GererLocauxController::class, 'index']);
+    Route::post('/locaux', [GererLocauxController::class, 'store']);
+    Route::get('/locaux/{id}', [GererLocauxController::class, 'show']);
+    Route::post('/locaux/{id}', [GererLocauxController::class, 'update']);
+    Route::delete('/locaux/{id}', [GererLocauxController::class, 'destroy']);
+    Route::get('/categories', [GererLocauxController::class, 'getCategories']);
+});
 
 
 
@@ -325,8 +375,6 @@ Route::get('/faqs/search', [FaqController::class, 'search']);
 ## walid code 303:
 
 
-
-
 Route::middleware('auth:sanctum')->group(function () {
     // Mettre à jour le profil de l'utilisateur connecté
     Route::put('/user/profile', [UserController::class, 'updateProfile']);
@@ -343,8 +391,7 @@ Route::middleware('auth:sanctum')->put('/user', function (Request $request) {
 });
 
 
-
-
+Route::get('/locals', [App\Http\Controllers\LocalController::class, 'index']);
 
 
 

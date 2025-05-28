@@ -339,7 +339,7 @@ const handleResetPassword = async (e) => {
               </button>
             </div>
             
-            <div className="form-group" style={{ marginBottom: '2rem' }}>
+            <div className="form-group" style={{ marginBottom: '2rem',display: 'flex', flexDirection: 'column' }}>
               <label style={{
                 display: 'block',
                 marginBottom: '0.5rem',

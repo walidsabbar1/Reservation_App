@@ -1,11 +1,27 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import API from '../components/Api';
 import '../assets/css/dirEspace.css';
 import { useAuth } from '../components/AuthContext';
 import axios from 'axios';
+import { Html5QrcodeScanner, Html5QrcodeScanType } from 'html5-qrcode';
+import jsQR from 'jsqr';
 
 function Login() {
+    
+
+  const handleQRCodeLogin = () => {
+    // Check if we're in a secure context
+    if (!window.isSecureContext) {
+      setQrMessage({
+        type: 'error',
+        text: 'L\'accès à la caméra nécessite une connexion sécurisée (HTTPS). Veuillez utiliser une connexion sécurisée pour scanner le QR code.'
+      });
+      return;
+    }
+    setShowQRScanner(true);
+  };
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -25,6 +41,12 @@ function Login() {
   const navigate = useNavigate();
   const { user, login, logout } = useAuth();
   const [error, setError] = useState('');
+
+  const [showQRScanner, setShowQRScanner] = useState(false);
+  const [qrMessage, setQrMessage] = useState('');
+  const [qrScanner, setQrScanner] = useState(null);
+  const [showImageUpload, setShowImageUpload] = useState(false);
+  const fileInputRef = useRef(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -217,6 +239,297 @@ function Login() {
     }
   };
 
+  const handleQRCodeSuccess = async (decodedText) => {
+    try {
+      setQrMessage({
+        type: 'info',
+        text: 'Traitement du QR code...'
+      });
+
+      // Try to decode the QR code data
+      let decodedData;
+      try {
+        decodedData = JSON.parse(atob(decodedText));
+        console.log('Decoded QR data:', decodedData); // Debug log
+      } catch (e) {
+        console.error('QR code decoding error:', e);
+        throw new Error('Format de QR code invalide');
+      }
+
+      // Validate the decoded data
+      if (!decodedData || !decodedData.email || !decodedData.token) {
+        console.error('Invalid QR data structure:', decodedData); // Debug log
+        throw new Error('QR code invalide');
+      }
+
+      // Make the login request
+      const response = await API.post('/qr-login', {
+        qr_token: decodedText,
+        email: decodedData.email
+      });
+
+      if (response.data && response.data.token) {
+        setQrMessage({
+          type: 'success',
+          text: 'Connexion réussie ! Redirection en cours...'
+        });
+
+        // Store the token and user data
+        localStorage.setItem('token', response.data.token);
+        if (response.data.user) {
+          localStorage.setItem('user', JSON.stringify(response.data.user));
+        }
+
+        // Redirect to home page
+        setTimeout(() => {
+          window.location.href = '/';
+        }, 1500);
+      } else {
+        throw new Error('Réponse invalide du serveur');
+      }
+    } catch (err) {
+      console.error('QR code error:', err);
+      let errorMessage = 'Erreur lors de la lecture du QR code';
+      
+      if (err.response) {
+        // Handle specific error responses
+        switch (err.response.status) {
+          case 422:
+            errorMessage = 'Format de QR code invalide';
+            break;
+          case 401:
+            errorMessage = 'QR code expiré ou invalide';
+            break;
+          default:
+            errorMessage = err.response.data?.message || errorMessage;
+        }
+      }
+
+      setQrMessage({
+        type: 'error',
+        text: errorMessage
+      });
+      
+      // Clear the scanner after error
+      if (qrScanner) {
+        qrScanner.clear();
+      }
+      
+      // Restart the scanner after a short delay
+      setTimeout(() => {
+        const scanner = new Html5QrcodeScanner(
+          "qr-reader",
+          { 
+            fps: 10,
+            qrbox: { width: 300, height: 300 },
+            aspectRatio: 1.0,
+            showTorchButtonIfSupported: true,
+            showZoomSliderIfSupported: true,
+            formatsToSupport: ['QR_CODE'],
+            rememberLastUsedCamera: true,
+            supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA],
+            videoConstraints: {
+              facingMode: { ideal: "environment" }
+            }
+          },
+          false
+        );
+        scanner.render(handleQRCodeSuccess, handleQRCodeError);
+        setQrScanner(scanner);
+      }, 2000);
+    }
+  };
+
+  const handleQRCodeError = (error) => {
+    console.error('QR Code scanning error:', error);
+    
+    // More specific error messages based on the error type
+    let errorMessage = 'Erreur lors de la lecture du QR code. Veuillez réessayer.';
+    
+    if (error.includes('No MultiFormat Readers')) {
+      errorMessage = 'Impossible de détecter le QR code. Assurez-vous que le code est bien visible et que la caméra est stable.';
+    } else if (error.includes('Permission denied')) {
+      errorMessage = 'Accès à la caméra refusé. Veuillez autoriser l\'accès à la caméra.';
+    } else if (error.includes('No camera found')) {
+      errorMessage = 'Aucune caméra détectée. Veuillez connecter une caméra.';
+    } else if (error.includes('secure context')) {
+      errorMessage = 'L\'accès à la caméra nécessite une connexion sécurisée (HTTPS). Veuillez utiliser une connexion sécurisée pour scanner le QR code.';
+    }
+
+    setQrMessage({
+      type: 'error',
+      text: errorMessage
+    });
+
+    // Only restart scanner if we're in a secure context
+    if (window.isSecureContext) {
+      setTimeout(() => {
+        if (qrScanner) {
+          qrScanner.clear();
+          const newScanner = new Html5QrcodeScanner(
+            "qr-reader",
+            { 
+              fps: 10,
+              qrbox: { width: 300, height: 300 },
+              aspectRatio: 1.0,
+              showTorchButtonIfSupported: true,
+              showZoomSliderIfSupported: true,
+              formatsToSupport: ['QR_CODE'],
+              rememberLastUsedCamera: true,
+              supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA],
+              videoConstraints: {
+                facingMode: { ideal: "environment" }
+              }
+            },
+            false
+          );
+          newScanner.render(handleQRCodeSuccess, handleQRCodeError);
+          setQrScanner(newScanner);
+        }
+      }, 2000);
+    }
+  };
+
+  const handleImageUpload = async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    try {
+      setQrMessage({
+        type: 'info',
+        text: 'Traitement de l\'image...'
+      });
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          // Create an image element
+          const img = new Image();
+          img.onload = async () => {
+            try {
+              // Create a canvas to process the image
+              const canvas = document.createElement('canvas');
+              const ctx = canvas.getContext('2d');
+              
+              // Set canvas size to match image
+              canvas.width = img.width;
+              canvas.height = img.height;
+              
+              // Draw image on canvas
+              ctx.drawImage(img, 0, 0);
+              
+              // Get image data
+              const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+              
+              // Try to scan the QR code using jsQR
+              const code = jsQR(imageData.data, imageData.width, imageData.height, {
+                inversionAttempts: "dontInvert",
+              });
+
+              if (code) {
+                console.log('QR Code found:', code.data);
+                await handleQRCodeSuccess(code.data);
+              } else {
+                // If jsQR fails, try with Html5QrcodeScanner as fallback
+                const result = await Html5QrcodeScanner.scanFile(canvas.toDataURL('image/png'), true);
+                if (result && result.length > 0) {
+                  console.log('QR Code found with fallback:', result[0].decodedText);
+                  await handleQRCodeSuccess(result[0].decodedText);
+                } else {
+                  // Try one more time with the original image
+                  const result2 = await Html5QrcodeScanner.scanFile(e.target.result, true);
+                  if (result2 && result2.length > 0) {
+                    console.log('QR Code found in original image:', result2[0].decodedText);
+                    await handleQRCodeSuccess(result2[0].decodedText);
+                  } else {
+                    throw new Error('Aucun QR code trouvé dans l\'image');
+                  }
+                }
+              }
+            } catch (error) {
+              console.error('QR code processing error:', error);
+              setQrMessage({
+                type: 'error',
+                text: 'Impossible de lire le QR code. Veuillez essayer de sauvegarder l\'image et la réimporter.'
+              });
+            }
+          };
+          
+          img.onerror = () => {
+            setQrMessage({
+              type: 'error',
+              text: 'Erreur lors du chargement de l\'image'
+            });
+          };
+          
+          img.src = e.target.result;
+        } catch (error) {
+          console.error('Image processing error:', error);
+          setQrMessage({
+            type: 'error',
+            text: 'Erreur lors du traitement de l\'image'
+          });
+        }
+      };
+      
+      reader.onerror = () => {
+        setQrMessage({
+          type: 'error',
+          text: 'Erreur lors de la lecture du fichier'
+        });
+      };
+      
+      reader.readAsDataURL(file);
+    } catch (error) {
+      console.error('File handling error:', error);
+      setQrMessage({
+        type: 'error',
+        text: 'Erreur lors du traitement du fichier'
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (showQRScanner) {
+      // Double check secure context before initializing scanner
+      if (!window.isSecureContext) {
+        setQrMessage({
+          type: 'error',
+          text: 'L\'accès à la caméra nécessite une connexion sécurisée (HTTPS). Veuillez utiliser une connexion sécurisée pour scanner le QR code.'
+        });
+        setShowQRScanner(false);
+        return;
+      }
+
+      const scanner = new Html5QrcodeScanner(
+        "qr-reader",
+        { 
+          fps: 10,
+          qrbox: { width: 300, height: 300 },
+          aspectRatio: 1.0,
+          showTorchButtonIfSupported: true,
+          showZoomSliderIfSupported: true,
+          formatsToSupport: ['QR_CODE'],
+          rememberLastUsedCamera: true,
+          supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA],
+          videoConstraints: {
+            facingMode: { ideal: "environment" }
+          }
+        },
+        false
+      );
+      
+      scanner.render(handleQRCodeSuccess, handleQRCodeError);
+      setQrScanner(scanner);
+
+      return () => {
+        if (qrScanner) {
+          qrScanner.clear();
+        }
+      };
+    }
+  }, [showQRScanner]);
+
   return ( 
     <div className="container mt-5" style={{ fontFamily: "'Roboto', sans-serif", fontWeight: 500 }}>
       <div className="container mt-4">
@@ -239,6 +552,16 @@ function Login() {
                 </div>
               )}
               
+              <button 
+                type="button"
+                onClick={handleQRCodeLogin}
+                className="btn btn-outline-primary w-100 py-3 fw-semibold rounded-pill mb-3"
+                style={{ fontSize: "1.1rem" }}
+              >
+                <i className="bi bi-qr-code me-2"></i>
+                Se connecter par QR Code
+              </button>
+
               <div className="mb-3">
                 <label className="form-label fw-semibold" style={{ fontSize: "1rem" }}>
                   <i className="bi bi-envelope-fill me-2 text-primary"></i>
@@ -554,6 +877,112 @@ function Login() {
     </div>
   </>
 )}
+
+      {/* QR Code Scanner Modal */}
+      {showQRScanner && (
+        <>
+          <div className="modal-backdrop show" style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0,0,0,0.5)',
+            zIndex: 1040
+          }}></div>
+          
+          <div className="modal show d-block" tabIndex="-1" style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: 1050,
+            overflow: 'auto',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}>
+            <div className="modal-dialog modal-dialog-centered">
+              <div className="modal-content border-0 shadow-lg">
+                <div className="modal-header bg-primary text-white">
+                  <h5 className="modal-title">
+                    <i className="bi bi-qr-code me-2"></i>
+                    Scanner le QR Code
+                  </h5>
+                  <button
+                    type="button"
+                    className="btn-close btn-close-white"
+                    onClick={() => {
+                      setShowQRScanner(false);
+                      if (qrScanner) {
+                        qrScanner.clear();
+                      }
+                    }}
+                    aria-label="Close"
+                  ></button>
+                </div>
+                <div className="modal-body p-4">
+                  {qrMessage && (
+                    <div className={`alert alert-${qrMessage.type} d-flex align-items-center mb-3`}>
+                      {qrMessage.type === 'success' ? (
+                        <i className="bi bi-check-circle-fill me-2 fs-5"></i>
+                      ) : (
+                        <i className="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+                      )}
+                      <div>{qrMessage.text}</div>
+                    </div>
+                  )}
+
+                  <div className="mb-3">
+                    <button
+                      type="button"
+                      className="btn btn-outline-primary w-100 mb-3"
+                      onClick={() => setShowImageUpload(!showImageUpload)}
+                    >
+                      <i className="bi bi-image me-2"></i>
+                      {showImageUpload ? 'Utiliser la caméra' : 'Importer une image'}
+                    </button>
+
+                    {showImageUpload ? (
+                      <div className="text-center">
+                        <input
+                          type="file"
+                          ref={fileInputRef}
+                          accept="image/*"
+                          onChange={handleImageUpload}
+                          style={{ display: 'none' }}
+                        />
+                        <button
+                          type="button"
+                          className="btn btn-primary w-100"
+                          onClick={() => fileInputRef.current.click()}
+                        >
+                          <i className="bi bi-upload me-2"></i>
+                          Sélectionner une image
+                        </button>
+                        <small className="text-muted d-block mt-2">
+                          Formats acceptés: JPG, PNG, GIF
+                        </small>
+                      </div>
+                    ) : (
+                      <div id="qr-reader" className="w-100"></div>
+                    )}
+                  </div>
+                </div>
+                <div className="modal-footer bg-light">
+                  <small className="text-muted">
+                    <i className="bi bi-info-circle me-1"></i>
+                    {showImageUpload 
+                      ? 'Importez une image contenant le QR code'
+                      : 'Scannez le QR code reçu par email pour vous connecter'}
+                  </small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
 </div>
 );
 }
