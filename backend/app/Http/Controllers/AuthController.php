@@ -56,8 +56,14 @@ class AuthController extends Controller
         'password' => 'required|string|min:8|confirmed',
     ]);
 
-    // Generate a unique token for QR code
-    $qrToken = Str::random(40);
+    // Generate a unique token for QR code that includes email
+    $tokenData = [
+        'email' => $validated['email'],
+        'token' => Str::random(40),
+        'timestamp' => time()
+    ];
+    
+    $qrToken = base64_encode(json_encode($tokenData));
     $now = Carbon::now();
 
     $user = User::create([
@@ -73,9 +79,9 @@ class AuthController extends Controller
     Mail::to($user->email)->send(new QrCodeMail($qrToken, $user->name));
 
     return response()->json([
-        'message' => 'User registered successfully',
+        'message' => 'Inscription réussie',
         'user' => $user,
-        'qr_token' => $qrToken // Send token to frontend for immediate display
+        'qr_token' => $qrToken
     ], 201);
 }
 
@@ -164,24 +170,65 @@ public function qrLogin(Request $request)
 {
     $request->validate([
         'qr_token' => 'required|string',
+        'email' => 'required|email'
     ]);
 
-    $user = User::where('qr_code_token', $request->qr_token)->first();
+    try {
+        // Decode the QR token to get email and token
+        $decodedData = json_decode(base64_decode($request->qr_token), true);
+        
+        if (!$decodedData) {
+            return response()->json([
+                'message' => 'Format de QR code invalide'
+            ], 401);
+        }
 
-    if (!$user || $user->qr_code_generated_at->diffInMinutes(Carbon::now()) > 15) {
-        // If the QR token is invalid or expired
+        if (!isset($decodedData['email']) || !isset($decodedData['token'])) {
+            return response()->json([
+                'message' => 'QR code invalide'
+            ], 401);
+        }
+
+        // Verify that the email in the QR code matches the provided email
+        if ($decodedData['email'] !== $request->email) {
+            return response()->json([
+                'message' => 'Email ne correspond pas au QR code'
+            ], 401);
+        }
+
+        $user = User::where('email', $request->email)
+                   ->where('qr_code_token', $request->qr_token)
+                   ->first();
+
+        if (!$user) {
+            return response()->json([
+                'message' => 'QR code invalide'
+            ], 401);
+        }
+
+        // Check if QR code is expired (15 minutes)
+        if (!$user->qr_code_generated_at || Carbon::parse($user->qr_code_generated_at)->diffInMinutes(Carbon::now()) > 15) {
+            return response()->json([
+                'message' => 'QR code expiré'
+            ], 401);
+        }
+
+        $token = $user->createToken('auth_token')->plainTextToken;
+
+        // Update last login time
+        $user->update(['last_login_at' => Carbon::now()]);
+
         return response()->json([
-            'message' => 'QR token invalid or expired.'
+            'token' => $token,
+            'user' => $user->only(['id', 'name', 'prenom', 'email', 'tele']),
+            'message' => 'Connexion réussie'
+        ]);
+    } catch (\Exception $e) {
+        \Log::error('QR Login Error: ' . $e->getMessage());
+        return response()->json([
+            'message' => 'Erreur lors de la lecture du QR code'
         ], 401);
     }
-
-    $token = $user->createToken('auth_token')->plainTextToken;
-
-    return response()->json([
-        'token' => $token,
-        'user' => $user->only(['id', 'name', 'prenom', 'email', 'tele']),
-        'message' => 'Login successful via QR code'
-    ]);
 }
 
 

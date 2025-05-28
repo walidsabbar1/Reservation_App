@@ -23,7 +23,9 @@ class LocalSeeder extends Seeder
                 'opening_time' => '08:00:00',
                 'closing_time' => '20:00:00',
                 'address' => '123 Main St',
-                'city' => 'Rabat',
+
+                'city' => 'Anytown',
+
                 'zip_code' => '12345',
                 'latitude' => 1.23456789,
                 'longitude' => -2.98765432,
@@ -42,7 +44,11 @@ class LocalSeeder extends Seeder
                 'opening_time' => '09:00:00',
                 'closing_time' => '18:00:00',
                 'address' => '456 Oak Ave',
+
+   
+
                 'city' => 'Casablanca',
+
                 'zip_code' => '67890',
                 'latitude' => 3.45678901,
                 'longitude' => -4.10987654,
@@ -61,7 +67,10 @@ class LocalSeeder extends Seeder
                 'opening_time' => '09:00:00',
                 'closing_time' => '18:00:00',
                 'address' => '456 Oak Ave',
+
+
                 'city' => 'Marakech',
+
                 'zip_code' => '67890',
                 'latitude' => 3.45678901,
                 'longitude' => -4.10987654,

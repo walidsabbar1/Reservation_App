@@ -110,6 +110,18 @@ const handleLogout = () => {
               <span className="text">Administrateurs</span>
             </Link>
           </li>
+          <li className={isActive('/admin/admins') ? 'active' : ''}>
+            <Link to="/admin/gerercategories">
+              <i className='bx bxs-user-account bx-sm'></i>
+              <span className="text">Gerer Categories</span>
+            </Link>
+          </li>
+          <li className={isActive('/admin/admins') ? 'active' : ''}>
+            <Link to="/admin/gererlocaux">
+              <i className='bx bxs-user-account bx-sm'></i>
+              <span className="text">Gerer Locaux</span>
+            </Link>
+          </li>
         </ul>
         <ul className="side-menu bottom">
           <li className={isActive('/admin/settings') ? 'active' : ''}>

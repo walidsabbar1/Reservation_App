@@ -105,8 +105,14 @@
   }
   
   .filter-group {
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+
     position: relative;
     margin-bottom: 0.5rem;
+
   }
   
   .filter-group label {
@@ -133,6 +139,7 @@
     box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
   }
   
+
   .filter-input[type="number"] {
     width: 100%;
     padding: 8px 30px 8px 12px;
@@ -169,6 +176,7 @@
     -moz-appearance: textfield;
   }
   
+
   .search-btn {
     background: linear-gradient(135deg, var(--primary), var(--primary-dark));
     color: white;
@@ -398,6 +406,14 @@
   }
   
   .sort-select {
+
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-lg);
+    background: white;
+    font-size: 0.875rem;
+    cursor: pointer;
+
     padding: 8px 12px;
     border: 1px solid #e2e8f0;
     border-radius: 6px;
@@ -415,6 +431,7 @@
   
   .sort-select option {
     padding: 8px;
+
   }
   
   /* Venues Grid */
@@ -422,7 +439,9 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
     gap: var(--spacing-xl);
+
     scroll-margin-top: 120px;
+
   }
   
   .venue-card {
@@ -753,6 +772,7 @@
       justify-content: center;
     }
   }
+
   .amenities-list {
     display: flex;
     flex-direction: column;

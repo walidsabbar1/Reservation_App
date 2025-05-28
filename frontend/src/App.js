@@ -28,7 +28,11 @@ import '@fortawesome/fontawesome-free/css/brands.min.css';
 import Profile from "./pages/Profile";
 import AdminProfile from "./pages/AdminProfile";
 import LocalDetails from "./pages/LocalDetails";
+
+
+
 import PaymentModal from "./pages/PaymentModal";
+
 
 
 
@@ -44,6 +48,11 @@ import PaymentModal from "./pages/PaymentModal";
 //imad 44
 
 import FAQs from "./pages/FAQs";
+import QRLogin from "./pages/qrlogin";
+import GererCategory from "./pages/GererCategory";
+import GererLocaux from "./pages/GererLocaux";
+
+
 
 
 
@@ -392,6 +401,8 @@ function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
           <Route path="users" element={<AdminUsers />} />
           <Route path="admins" element={<AdminAdmins />} />
           <Route path="profile"  element={<AdminProfile admin={admin}/>} />
+          <Route path="gerercategories" element={<GererCategory />} />
+          <Route path="gererlocaux" element={<GererLocaux admin={admin} />} />
         </Route>
         <Route 
           path="/testadmin" 
@@ -407,7 +418,11 @@ function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
               <LocalDetails />
           } 
         />
+
+        <Route path="/localdetails/:id" element={<LocalDetails />} />
+
         <Route path="/locals/:id" element={<LocalDetails />} />
+
         
         
 

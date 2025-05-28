@@ -42,6 +42,8 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'qr_code_generated_at' => 'datetime',
+        'last_login_at' => 'datetime'
     ];
 
 

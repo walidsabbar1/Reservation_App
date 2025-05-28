@@ -11,7 +11,10 @@ h1, h2, h3, h4 {
 
 .category-badge {
   display: inline-block;
+
+
   background-color: #3C91E6;
+
   color: white;
   padding: 5px 10px;
   border-radius: 15px;
@@ -56,7 +59,10 @@ h1, h2, h3, h4 {
 }
 
 .thumbnail.active {
+ 
+ 
   border-color: #3C91E6;
+ 
 }
 
 .thumbnail img {
@@ -300,7 +306,11 @@ h1, h2, h3, h4 {
 }
 
 .reserve-button {
+
+
+
   background-color: #3C91E6;
+
   color: white;
   border: none;
   padding: 12px 20px;
@@ -312,7 +322,10 @@ h1, h2, h3, h4 {
 }
 
 .reserve-button:hover {
+
+
   background-color: #3C91E6;
+
 }
 
 .active-status {
@@ -366,7 +379,11 @@ h1, h2, h3, h4 {
 
 
 .calendar-day.start-date {
+
+  border: 2px solid #2196f3;
+
   border: 2px solid #3C91E6;
+
   padding: 0;
 }
 
@@ -435,6 +452,8 @@ h1, h2, h3, h4 {
 .legend-color.past-day {
   background-color: #f5f5f5;
   border: 1px solid #e0e0e0;
+
+=======
 }
 
 
@@ -584,4 +603,5 @@ h1, h2, h3, h4 {
   color: #4CAF50;
   font-size: 48px;
   margin-bottom: 15px;
+
 }
