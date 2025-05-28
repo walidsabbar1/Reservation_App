@@ -345,6 +345,8 @@ Route::post('/qr-login', [AuthController::class, 'qrLogin']);
 
 ## end imad code 302:
 ## walid code 303:
+use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\CategoryController;
 
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -368,6 +370,8 @@ Route::get('/locals', [App\Http\Controllers\LocalController::class, 'index']);
 Route::get('/locals/{id}', [LocalController::class, 'show']);
 
 
+Route::get('/invoices', [InvoiceController::class, 'index']);
+Route::get('/categories', [CategoryController::class, 'index']);
 
 
 
@@ -375,7 +379,6 @@ Route::get('/locals/{id}', [LocalController::class, 'show']);
 
 
 ## end walid code 392:
-
 
 
 

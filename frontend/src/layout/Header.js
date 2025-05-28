@@ -42,12 +42,20 @@ export const Header = ({ user, onLogout }) => {
                 <span>Menu</span>
               </a>
 
+
+
+
+
               {/* Navigation Menu */}
               <ul className={`nav ${menuOpen ? "show" : ""}`}>
                 <li className="scroll-to-section"><Link to="/" className="active">Accueil</Link></li>
                 <li className="scroll-to-section"><Link to="/Booking">Reserver un local</Link></li>
-                <li className="scroll-to-section"><Link to="/reservations">Mes reservation</Link></li>
-                <li className="scroll-to-section"><Link to="/factures">Mes factures</Link></li>
+                {user && (
+                  <>
+                    <li className="scroll-to-section"><Link to="/reservations">Mes reservation</Link></li>
+                    <li className="scroll-to-section"><Link to="/factures">Mes factures</Link></li>
+                  </>
+                )}
                 <li><Link to="/faqs">Faqs</Link></li>
                 
                 {user ? (
