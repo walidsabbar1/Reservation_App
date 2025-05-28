@@ -153,6 +153,39 @@ Route::prefix('admin')->group(function () {
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## end khadija code :
 
 ## imad code :
@@ -186,10 +219,13 @@ Route::post('/register', [AuthController::class, 'register']);
 // routes/api.php
 
 use App\Http\Controllers\FaqController;
+use App\Http\Controllers\LocalController;
 
 Route::get('/faqs/categories', [FaqController::class, 'categories']);
 Route::get('/faqs', [FaqController::class, 'index']);
 Route::get('/faqs/search', [FaqController::class, 'search']);
+
+Route::get('/locals', [LocalController::class, 'index']);
 
 
 
@@ -323,7 +359,8 @@ Route::get('/faqs/search', [FaqController::class, 'search']);
 
 ## end imad code 302:
 ## walid code 303:
-
+use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\CategoryController;
 
 Route::middleware('auth:sanctum')->group(function () {
     // Mettre à jour le profil de l'utilisateur connecté
@@ -341,10 +378,8 @@ Route::middleware('auth:sanctum')->put('/user', function (Request $request) {
 });
 
 
-Route::get('/locals', [App\Http\Controllers\LocalController::class, 'index']);
-
-
-
+Route::get('/invoices', [InvoiceController::class, 'index']);
+Route::get('/categories', [CategoryController::class, 'index']);
 
 
 

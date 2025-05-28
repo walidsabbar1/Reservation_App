@@ -5,14 +5,20 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Equipment extends Model
+class LocalEquipment extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name'];
+    protected $table = 'local_equipment';
+    
+    protected $fillable = [
+        'local_id',
+        'equipment_id',
+        'name'
+    ];
 
-    public function locals()
+    public function local()
     {
-        return $this->belongsToMany(Local::class);
+        return $this->belongsTo(Local::class);
     }
 }
