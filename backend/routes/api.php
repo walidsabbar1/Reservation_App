@@ -57,38 +57,19 @@ Route::prefix('admin')->group(function () {
 });
 
 
+use App\Http\Controllers\LocalController;
+use App\Http\Controllers\ReservationController;
 
+Route::get('/locals', [LocalController::class, 'index']);
+Route::middleware('auth:sanctum')->group(function () {
+    // ... other routes ...
+    Route::post('/reservations', [ReservationController::class, 'store']);
+});
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// Add authentication routes if needed
+Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+    return $request->user();
+});
 
 
 
@@ -219,21 +200,26 @@ Route::post('/register', [AuthController::class, 'register']);
 // routes/api.php
 
 use App\Http\Controllers\FaqController;
-use App\Http\Controllers\LocalController;
 
 Route::get('/faqs/categories', [FaqController::class, 'categories']);
 Route::get('/faqs', [FaqController::class, 'index']);
 Route::get('/faqs/search', [FaqController::class, 'search']);
 
-Route::get('/locals', [LocalController::class, 'index']);
 
+Route::post('/login/qrcode', [AuthController::class, 'qrCodeLogin']);
 
+use Illuminate\Support\Facades\Response;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
+Route::get('/qr-code/{token}', function ($token) {
+    return Response::make(
+        QrCode::format('png')->size(200)->generate($token),
+        200,
+        ['Content-Type' => 'image/png']
+    );
+})->name('qr.code');
 
-
-
-
-
+Route::post('/qr-login', [AuthController::class, 'qrLogin']);
 
 
 
@@ -362,6 +348,7 @@ Route::get('/locals', [LocalController::class, 'index']);
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\CategoryController;
 
+
 Route::middleware('auth:sanctum')->group(function () {
     // Mettre à jour le profil de l'utilisateur connecté
     Route::put('/user/profile', [UserController::class, 'updateProfile']);
@@ -378,6 +365,13 @@ Route::middleware('auth:sanctum')->put('/user', function (Request $request) {
 });
 
 
+Route::get('/locals', [App\Http\Controllers\LocalController::class, 'index']);
+
+Route::get('/locals/{id}', [LocalController::class, 'show']);
+
+
+
+
 Route::get('/invoices', [InvoiceController::class, 'index']);
 Route::get('/categories', [CategoryController::class, 'index']);
 
@@ -386,9 +380,7 @@ Route::get('/categories', [CategoryController::class, 'index']);
 
 
 
-
 ## end walid code 392:
-
 
 
 
