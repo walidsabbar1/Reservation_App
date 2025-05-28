@@ -291,12 +291,12 @@ export default function Dashboard() {
 
                       <div className="venue-actions">
                         <button 
-    className="btn btn-ghost"
-    onClick={() => navigate(`/localdetails/${local.id}`)}
-  >
-    <Eye size={16} />
-    Voir
-  </button>
+                            className="btn btn-ghost"
+                            onClick={() => navigate(`/locals/${local.id}`)}
+                        >
+                            <Eye size={16} />
+                            Voir
+                        </button>
                         <button
                           className={`btn ${local.is_active ? "btn-primary" : "btn-disabled"}`}
                           disabled={!local.is_active}

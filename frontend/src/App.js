@@ -28,7 +28,7 @@ import '@fortawesome/fontawesome-free/css/brands.min.css';
 import Profile from "./pages/Profile";
 import AdminProfile from "./pages/AdminProfile";
 import LocalDetails from "./pages/LocalDetails";
-
+import PaymentModal from "./pages/PaymentModal";
 
 
 
@@ -44,7 +44,7 @@ import LocalDetails from "./pages/LocalDetails";
 //imad 44
 
 import FAQs from "./pages/FAQs";
-import QRLogin from "./pages/qrlogin";
+
 
 
 
@@ -71,7 +71,7 @@ import QRLogin from "./pages/qrlogin";
 
 // end imad 69
 //walid 70
-import FAQs from "./pages/FAQs";
+
 import Reservations from "./pages/Reservation";
 import Invoices from "./pages/Facture";
 import Booking from "./pages/Booking";
@@ -407,7 +407,7 @@ function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
               <LocalDetails />
           } 
         />
-        <Route path="/localdetails/:id" element={<LocalDetails />} />
+        <Route path="/locals/:id" element={<LocalDetails />} />
         
         
 

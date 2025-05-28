@@ -61,10 +61,10 @@ use App\Http\Controllers\LocalController;
 use App\Http\Controllers\ReservationController;
 
 Route::get('/locals', [LocalController::class, 'index']);
-Route::get('/locals/{id}', [LocalController::class, 'show']);
-
-Route::get('/locals/{localId}/reservations', [ReservationController::class, 'getLocalReservations']);
-Route::post('/reservations', [ReservationController::class, 'store']);
+Route::middleware('auth:sanctum')->group(function () {
+    // ... other routes ...
+    Route::post('/reservations', [ReservationController::class, 'store']);
+});
 
 // Add authentication routes if needed
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
@@ -365,7 +365,7 @@ Route::middleware('auth:sanctum')->put('/user', function (Request $request) {
 
 Route::get('/locals', [App\Http\Controllers\LocalController::class, 'index']);
 
-
+Route::get('/locals/{id}', [LocalController::class, 'show']);
 
 
 

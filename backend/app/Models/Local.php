@@ -23,9 +23,9 @@ class Local extends Model
     }
 
     public function equipment()
-    {
-        return $this->belongsToMany(Equipment::class);
-    }
+{
+    return $this->hasMany(LocalEquipment::class);
+}
 
     public function reservations()
     {
