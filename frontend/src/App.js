@@ -31,6 +31,10 @@ import LocalDetails from "./pages/LocalDetails";
 
 
 
+import PaymentModal from "./pages/PaymentModal";
+
+
+
 
 
 
@@ -47,6 +51,9 @@ import FAQs from "./pages/FAQs";
 import QRLogin from "./pages/qrlogin";
 import GererCategory from "./pages/GererCategory";
 import GererLocaux from "./pages/GererLocaux";
+
+
+
 
 
 
@@ -411,7 +418,11 @@ function AppContent({ user, admin, onLogin, onAdminLogin, onLogout }) {
               <LocalDetails />
           } 
         />
+
         <Route path="/localdetails/:id" element={<LocalDetails />} />
+
+        <Route path="/locals/:id" element={<LocalDetails />} />
+
         
         
 

@@ -1,8 +1,12 @@
 "use client"
+
+import { useState, useEffect, useRef } from "react"
+import { Search, MapPin, Users, Star, Filter, SlidersHorizontal, Heart, Eye, Download } from "lucide-react"
+
 import { useNavigate } from 'react-router-dom';
-import { useState, useEffect } from "react"
-import { Search, MapPin, Users, Star, Filter, SlidersHorizontal, Heart, Eye } from "lucide-react"
+
 import "../assets/css/SearchDashboard.css"
+import PaymentModal from "./PaymentModal"
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -11,11 +15,33 @@ export default function Dashboard() {
   const [selectedDate, setSelectedDate] = useState("")
   const [selectedTime, setSelectedTime] = useState("")
   const [capacity, setCapacity] = useState("")
+  const [minCapacity, setMinCapacity] = useState(0)
+  const [maxCapacity, setMaxCapacity] = useState(0)
   const [priceRange, setPriceRange] = useState([0, 500])
   const [showFilters, setShowFilters] = useState(false)
   const [locals, setLocals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false)
+  const [selectedLocal, setSelectedLocal] = useState(null)
+  const [bookingDetails, setBookingDetails] = useState(null)
+  const [categories, setCategories] = useState([
+    { id: "all", name: "Tous les locaux", icon: "🏢" } // Default "all" option
+  ]);
+  const cardsRef = useRef(null);
+  const [sortOption, setSortOption] = useState("relevance");
+  const [selectedCity, setSelectedCity] = useState("");
+
+  const handleBookLocal = (local) => {
+    setSelectedLocal(local)
+    setBookingDetails({
+      date: selectedDate || "2024-01-15", // Fallback date
+      time: selectedTime || "14:00", // Fallback time
+      guests: capacity || 4, // Fallback guests
+      duration: 2, // Default 2 hours
+    })
+    setPaymentModalOpen(true)
+  }
 
   useEffect(() => {
     const fetchLocals = async () => {
@@ -38,31 +64,137 @@ export default function Dashboard() {
     fetchLocals();
   }, []); // Empty dependency array means this effect runs once on mount
 
-  const categories = [
-    { id: "all", name: "Tous les locaux", icon: "🏢" },
-    { id: "terrain-sport", name: "Terrain de Sport", icon: "⚽" },
-    { id: "salle-conference", name: "Salle de Conférence", icon: "💼" },
-    { id: "salle-fete", name: "Salle de Fête", icon: "🎉" },
-  ]
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const response = await fetch('http://127.0.0.1:8000/api/categories');
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        // Add the "all" option and combine with fetched categories
+        setCategories([
+          { id: "all", name: "Tous les locaux", icon: "🏢" },
+          ...data.map(category => ({
+            id: category.id.toString(),
+            name: category.name,
+            icon: category.icon_class
+          }))
+        ]);
+      } catch (error) {
+        console.error("Error fetching categories:", error);
+      }
+    };
+
+    fetchCategories();
+  }, []);
+
+  useEffect(() => {
+    if (locals.length > 0) {
+      const capacities = locals.map(local => local.capacity);
+      setMinCapacity(Math.min(...capacities));
+      setMaxCapacity(Math.max(...capacities));
+    }
+  }, [locals]);
 
   const filteredLocals = locals.filter((local) => {
     const matchesSearch =
       local.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       local.address.toLowerCase().includes(searchQuery.toLowerCase()) ||
       local.city.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = selectedCategory === "all" || getFrontendCategory(local.category_id) === selectedCategory;
-    const matchesCapacity = !capacity || local.capacity >= Number.parseInt(capacity);
+    const matchesCategory = 
+      selectedCategory === "all" || 
+      local.category_id.toString() === selectedCategory;
+    const matchesCapacity = !capacity || 
+      (Number(local.capacity) >= Number(capacity) && Number(local.capacity) <= maxCapacity);
     const matchesPrice = local.price_per_hour >= priceRange[0] && local.price_per_hour <= priceRange[1];
+    const matchesCity = !selectedCity || local.city.toLowerCase() === selectedCity.toLowerCase();
 
-    return matchesSearch && matchesCategory && matchesCapacity && matchesPrice;
+    return matchesSearch && matchesCategory && matchesCapacity && matchesPrice && matchesCity;
   })
 
   const getFrontendCategory = (categoryId) => {
-    if (categoryId === 1) return 'terrain-sport';
-    if (categoryId === 2) return 'salle-conference';
-    if (categoryId === 3) return 'salle-fete';
-    return 'all'; // Default to 'all' if category_id doesn't match
+    return categoryId ? categoryId.toString() : "all";
   }
+
+  const getSortedLocals = (locals) => {
+    switch (sortOption) {
+      case "price_asc":
+        return [...locals].sort((a, b) => a.price_per_hour - b.price_per_hour);
+      case "price_desc":
+        return [...locals].sort((a, b) => b.price_per_hour - a.price_per_hour);
+      default:
+        return locals;
+    }
+  };
+
+  // Function to handle PDF export
+  const exportToPDF = async () => {
+    console.log("Exporting locals to PDF...");
+
+    // Construct query parameters from current filters
+    const queryParams = new URLSearchParams({
+      search: searchQuery,
+      category: selectedCategory,
+      date: selectedDate,
+      time: selectedTime,
+      capacity: capacity,
+      minPrice: priceRange[0],
+      maxPrice: priceRange[1],
+      // Add other relevant filters if any
+    }).toString();
+
+    try {
+      // Replace with your actual backend PDF export endpoint
+      const response = await fetch(`http://127.0.0.1:8000/api/locals/export/pdf?${queryParams}`);
+
+      if (!response.ok) {
+        // Handle non-OK responses (e.g., show error message)
+        console.error("Error exporting PDF:", response.statusText);
+        alert("Failed to export PDF. Please try again.");
+        return;
+      }
+
+      // Assuming the backend returns a Blob for the PDF
+      const blob = await response.blob();
+
+      // Create a download link and trigger the download
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'locals.pdf'; // Suggested filename
+      document.body.appendChild(a);
+      a.click();
+
+      // Clean up
+      a.remove();
+      window.URL.revokeObjectURL(url);
+
+    } catch (error) {
+      console.error("Error fetching PDF:", error);
+      alert("An error occurred during PDF export.");
+    }
+  };
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    
+    setTimeout(() => {
+      if (cardsRef.current) {
+        const yOffset = -120;
+        const element = cardsRef.current;
+        const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset;
+  
+        window.scrollTo({
+          top: y,
+          behavior: 'smooth'
+        });
+      }
+    }, 100); // Small delay to ensure any state updates have completed
+  };
+
+  // Update the filteredLocals constant to include sorting
+  const filteredAndSortedLocals = getSortedLocals(filteredLocals);
 
   return (
     <div className="search-dashboard" style={{marginTop:"100px"}}>
@@ -84,57 +216,12 @@ export default function Dashboard() {
                   className="search-input-main"
                 />
               </div>
-
-              <div className="search-filters-row">
-                <div className="filter-group">
-                  <label>Catégorie</label>
-                  <select
-                    value={selectedCategory}
-                    onChange={(e) => setSelectedCategory(e.target.value)}
-                    className="filter-select"
-                  >
-                    {categories.map((cat) => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.icon} {cat.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="filter-group">
-                  <label>Date</label>
-                  <input
-                    type="date"
-                    value={selectedDate}
-                    onChange={(e) => setSelectedDate(e.target.value)}
-                    className="filter-input"
-                  />
-                </div>
-
-                <div className="filter-group">
-                  <label>Heure</label>
-                  <input
-                    type="time"
-                    value={selectedTime}
-                    onChange={(e) => setSelectedTime(e.target.value)}
-                    className="filter-input"
-                  />
-                </div>
-
-                <div className="filter-group">
-                  <label>Capacité</label>
-                  <input
-                    type="number"
-                    placeholder="Nb personnes"
-                    value={capacity}
-                    onChange={(e) => setCapacity(e.target.value)}
-                    className="filter-input"
-                  />
-                </div>
-              </div>
             </div>
 
-            <button className="search-btn">
+            <button 
+              className="search-btn"
+              onClick={handleSearch}
+            >
               <Search size={20} />
               Rechercher
             </button>
@@ -153,6 +240,74 @@ export default function Dashboard() {
           </div>
 
           <div className="filters-content">
+            <div className="filter-section">
+              <h4>Catégorie</h4>
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="filter-select"
+              >
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.icon} {cat.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="filter-section">
+              <h4>Date et Heure</h4>
+              <div className="filter-group">
+                <label>Date</label>
+                <input
+                  type="date"
+                  value={selectedDate}
+                  onChange={(e) => setSelectedDate(e.target.value)}
+                  className="filter-input"
+                />
+              </div>
+              <div className="filter-group">
+                <label>Heure</label>
+                <input
+                  type="time"
+                  value={selectedTime}
+                  onChange={(e) => setSelectedTime(e.target.value)}
+                  className="filter-input"
+                />
+              </div>
+            </div>
+
+            <div className="filter-section">
+              <h4>Capacité</h4>
+              <div className="filter-group">
+                <input
+                  type="number"
+                  placeholder="Nb personnes"
+                  value={capacity}
+                  onChange={(e) => setCapacity(e.target.value)}
+                  className="filter-input"
+                />
+              </div>
+            </div>
+
+            <div className="filter-section">
+              <h4>Ville</h4>
+              <div className="filter-group">
+                <select
+                  className="filter-select"
+                  value={selectedCity}
+                  onChange={(e) => setSelectedCity(e.target.value)}
+                >
+                  <option value="">Toutes les villes</option>
+                  <option value="casablanca">Casablanca</option>
+                  <option value="rabat">Rabat</option>
+                  <option value="marrakech">Marrakech</option>
+                  <option value="tanger">Tanger</option>
+                  <option value="agadir">Agadir</option>
+                </select>
+              </div>
+            </div>
+
             <div className="filter-section">
               <h4>Prix par heure</h4>
               <div className="price-range">
@@ -176,8 +331,18 @@ export default function Dashboard() {
               <div className="amenities-list">
                 {["WiFi", "Parking", "Climatisation", "Vestiaires", "Catering"].map((amenity) => (
                   <label key={amenity} className="amenity-checkbox">
-                    <input type="checkbox" />
-                    <span>{amenity}</span>
+                    <input 
+                      type="checkbox" 
+                      style={{ 
+                        position: 'absolute',
+                        opacity: 0,
+                        cursor: 'pointer',
+                        height: 0,
+                        width: 0
+                      }}
+                    />
+                    <span className="checkmark"></span>
+                    <span className="amenity-label">{amenity}</span>
                   </label>
                 ))}
               </div>
@@ -201,7 +366,7 @@ export default function Dashboard() {
         <main className="venues-main">
           <div className="results-header">
             <div className="results-info">
-              <h2>{filteredLocals.length} locaux disponibles</h2>
+              <h2>{filteredAndSortedLocals.length} locaux disponibles</h2>
               <p>Trouvés pour vos critères de recherche</p>
             </div>
 
@@ -211,18 +376,34 @@ export default function Dashboard() {
                 Filtres
               </button>
 
-              <select className="sort-select">
-                <option>Trier par pertinence</option>
-                <option>Prix croissant</option>
-                <option>Prix décroissant</option>
-                <option>Mieux notés</option>
-                <option>Plus proche</option>
+              <select 
+                className="sort-select"
+                value={sortOption}
+                onChange={(e) => setSortOption(e.target.value)}
+              >
+                <option value="relevance">Trier par pertinence</option>
+                <option value="price_asc">Prix croissant</option>
+                <option value="price_desc">Prix décroissant</option>
               </select>
             </div>
           </div>
 
+          {/* Export Button added here */}
+          <div className="export-buttons" style={{ marginBottom: '20px', textAlign: 'right' }}>
+             {/* CSV Export Button (assuming it works or will be implemented) */}
+            <button className="btn btn-ghost" onClick={() => console.log("Export CSV (Not implemented)")}> {/* Replace with actual CSV export logic */}
+                <Download size={16} />
+                Export CSV
+            </button>
+            {/* PDF Export Button */}
+            <button className="btn btn-ghost" onClick={exportToPDF}>
+              <Download size={16} />
+              Export PDF
+            </button>
+          </div>
+
           {/* Venues Grid */}
-          <div className="venues-grid">
+          <div className="venues-grid" ref={cardsRef}>
             {loading ? (
                 <p>Loading locals...</p>
             ) : error ? (
@@ -235,11 +416,11 @@ export default function Dashboard() {
                     <button className="btn btn-primary">Réinitialiser les filtres</button>
                 </div>
             ) : (
-                filteredLocals.map((local) => (
+                getSortedLocals(filteredLocals).map((local) => (
                   <div key={local.id} className="venue-card">
                     <div className="venue-image-container">
-                    <img  src={local.images && local.images.length > 0
-    ? `http://127.0.0.1:8000/${local.images[0].image_url}`
+                    <img src={local.images && local.images.length > 0
+    ? `http://127.0.0.1:8000/storage/images/${local.images[0].image_url}`
     : "/placeholder.svg"}
     alt={local.name}
     className="venue-image"
@@ -285,24 +466,25 @@ export default function Dashboard() {
 
                     <div className="venue-footer">
                       <div className="venue-price">
-                        <span className="price-amount">€{local.price_per_hour}</span>
+                        <span className="price-amount">MAD{local.price_per_hour}</span>
                         <span className="price-unit">/heure</span>
                       </div>
 
                       <div className="venue-actions">
                         <button 
-    className="btn btn-ghost"
-    onClick={() => navigate(`/localdetails/${local.id}`)}
-  >
-    <Eye size={16} />
-    Voir
-  </button>
-                        <button
-                          className={`btn ${local.is_active ? "btn-primary" : "btn-disabled"}`}
-                          disabled={!local.is_active}
+                            className="btn btn-ghost"
+                            onClick={() => navigate(`/locals/${local.id}`)}
                         >
-                          {local.is_active ? "Réserver" : "Indisponible"}
+                            <Eye size={16} />
+                            Voir
                         </button>
+                        <button
+                      className={`btn ${local.is_active ? "btn-primary" : "btn-disabled"}`}
+                      disabled={!local.is_active}
+                      onClick={() => local.is_active && handleBookLocal(local)} // Added onClick to open booking modal
+                    >
+                      {local.is_active ? "Réserver" : "Indisponible"}
+                    </button>
                       </div>
                     </div>
                   </div>
@@ -311,6 +493,14 @@ export default function Dashboard() {
           </div>
         </main>
       </div>
+      {/* Payment Modal (Assuming this is still needed for booking, not invoice payment) */}
+      <PaymentModal
+        isOpen={paymentModalOpen}
+        onClose={() => setPaymentModalOpen(false)}
+        venue={selectedLocal}
+        bookingDetails={bookingDetails}
+        // invoice prop is not needed here as this modal is for new bookings
+      />
     </div>
   )
 }

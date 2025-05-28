@@ -14,6 +14,7 @@ class Local extends Model
         'name', 'description', 'category_id', 'capacity', 
         'price_per_hour', 'price_per_day', 'opening_time',
         'closing_time', 'address', 'city', 'zip_code',
+
         'latitude', 'longitude', 'is_active', 'admin_id',
         'image'
     ];
@@ -24,14 +25,26 @@ class Local extends Model
     }
 
     public function equipment()
+
     {
         return $this->belongsToMany(Equipment::class, 'local_equipment')
                     ->withPivot('name');
     }
 
+{
+    return $this->hasMany(LocalEquipment::class);
+}
+
+
     public function reservations()
     {
         return $this->hasMany(Reservation::class);
+    }
+
+
+    public function images()
+    {
+        return $this->hasMany(LocalImage::class);
     }
 
 

@@ -22,6 +22,8 @@ function Login() {
     setShowQRScanner(true);
   };
 
+
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -551,6 +553,7 @@ function Login() {
                   <div>{message.text}</div>
                 </div>
               )}
+
               
               <button 
                 type="button"
@@ -561,6 +564,7 @@ function Login() {
                 <i className="bi bi-qr-code me-2"></i>
                 Se connecter par QR Code
               </button>
+
 
               <div className="mb-3">
                 <label className="form-label fw-semibold" style={{ fontSize: "1rem" }}>

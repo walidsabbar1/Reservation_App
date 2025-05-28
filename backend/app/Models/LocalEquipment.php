@@ -2,10 +2,14 @@
 
 namespace App\Models;
 
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
 use Illuminate\Database\Eloquent\Model;
 
 class LocalEquipment extends Model
 {
+
     /**
      * The table associated with the model.
      *
@@ -25,19 +29,28 @@ class LocalEquipment extends Model
      *
      * @var array
      */
+
+    use HasFactory;
+
+    protected $table = 'local_equipment';
+    
+
     protected $fillable = [
         'local_id',
         'equipment_id',
         'name'
     ];
 
+
     /**
      * Get the local that owns the equipment.
      */
+
     public function local()
     {
         return $this->belongsTo(Local::class);
     }
+
 
     /**
      * Get the equipment that belongs to the local.
@@ -47,3 +60,5 @@ class LocalEquipment extends Model
         return $this->belongsTo(Equipment::class);
     }
 } 
+
+

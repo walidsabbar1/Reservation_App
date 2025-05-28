@@ -105,9 +105,14 @@
   }
   
   .filter-group {
+
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
+
+    position: relative;
+    margin-bottom: 0.5rem;
+
   }
   
   .filter-group label {
@@ -134,6 +139,44 @@
     box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
   }
   
+
+  .filter-input[type="number"] {
+    width: 100%;
+    padding: 8px 30px 8px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 0.9rem;
+  }
+  
+  .filter-input[type="number"]:focus {
+    outline: none;
+    border-color: #4F46E5;
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
+  }
+  
+  .capacity-info {
+    font-size: 0.8rem;
+    color: #666;
+    margin-top: 5px;
+    padding: 0 4px;
+  }
+  
+  .clear-filter:hover {
+    color: #4F46E5;
+  }
+  
+  /* Remove spinner arrows from number input */
+  .filter-input[type="number"]::-webkit-inner-spin-button,
+  .filter-input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  
+  .filter-input[type="number"] {
+    -moz-appearance: textfield;
+  }
+  
+
   .search-btn {
     background: linear-gradient(135deg, var(--primary), var(--primary-dark));
     color: white;
@@ -363,12 +406,32 @@
   }
   
   .sort-select {
+
     padding: var(--spacing-sm) var(--spacing-md);
     border: 1px solid var(--gray-300);
     border-radius: var(--radius-lg);
     background: white;
     font-size: 0.875rem;
     cursor: pointer;
+
+    padding: 8px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background-color: white;
+    font-size: 0.9rem;
+    cursor: pointer;
+    min-width: 160px;
+  }
+  
+  .sort-select:focus {
+    outline: none;
+    border-color: #4F46E5;
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
+  }
+  
+  .sort-select option {
+    padding: 8px;
+
   }
   
   /* Venues Grid */
@@ -376,6 +439,9 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
     gap: var(--spacing-xl);
+
+    scroll-margin-top: 120px;
+
   }
   
   .venue-card {
@@ -706,4 +772,75 @@
       justify-content: center;
     }
   }
+
+  .amenities-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
   
+  .amenity-checkbox {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding-left: 35px;
+    cursor: pointer;
+    user-select: none;
+  }
+  
+  .amenity-label {
+    color: #4B5563;
+    font-size: 0.95rem;
+  }
+  
+  /* Custom checkbox */
+  .checkmark {
+    position: absolute;
+    left: 0;
+    height: 22px;
+    width: 22px;
+    background-color: #fff;
+    border: 2px solid #E5E7EB;
+    border-radius: 6px;
+    transition: all 0.2s ease-in-out;
+  }
+  
+  /* Hover effect */
+  .amenity-checkbox:hover input ~ .checkmark {
+    border-color: #4F46E5;
+    background-color: #F9FAFB;
+  }
+  
+  /* When the checkbox is checked */
+  .amenity-checkbox input:checked ~ .checkmark {
+    background-color: #4F46E5;
+    border-color: #4F46E5;
+  }
+  
+  /* Create the checkmark/indicator (hidden when not checked) */
+  .checkmark:after {
+    content: "";
+    position: absolute;
+    display: none;
+    left: 7px;
+    top: 3px;
+    width: 6px;
+    height: 11px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  
+  /* Show the checkmark when checked */
+  .amenity-checkbox input:checked ~ .checkmark:after {
+    display: block;
+  }
+  
+  /* Focus state */
+  .amenity-checkbox input:focus ~ .checkmark {
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
+  }
+
+html {
+  scroll-behavior: smooth;
+}
