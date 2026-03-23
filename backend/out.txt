@@ -1,0 +1,42 @@
+﻿
+   INFO  Seeding database.  
+
+  Database\Seeders\UserSeeder  RUNNING  
+  Database\Seeders\UserSeeder  1,253 ms DONE  
+
+  Database\Seeders\AdministrateurSeeder  RUNNING  
+Administrateurs table seeded successfully!
+  Database\Seeders\AdministrateurSeeder  1,284 ms DONE  
+
+  Database\Seeders\CategorySeeder  RUNNING  
+  Database\Seeders\CategorySeeder  14 ms DONE  
+
+  Database\Seeders\EquipmentSeeder  RUNNING  
+  Database\Seeders\EquipmentSeeder  4 ms DONE  
+
+  Database\Seeders\LocalSeeder  RUNNING  
+  Database\Seeders\LocalSeeder  2 ms DONE  
+
+  Database\Seeders\LocalEquipmentSeeder  RUNNING  
+
+   Illuminate\Database\QueryException 
+
+  SQLSTATE[HY000]: General error: 1364 Field 'name' doesn't have a default value (Connection: mysql, SQL: insert into `local_equipment` (`local_id`, `equipment_id`) values (1, 8))
+
+  at vendor\laravel\framework\src\Illuminate\Database\Connection.php:829
+    825Γûò                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826Γûò                 );
+    827Γûò             }
+    828Γûò 
+  Γ₧£ 829Γûò             throw new QueryException(
+    830Γûò                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    831Γûò             );
+    832Γûò         }
+    833Γûò     }
+
+  1   vendor\laravel\framework\src\Illuminate\Database\MySqlConnection.php:45
+      PDOException::("SQLSTATE[HY000]: General error: 1364 Field 'name' doesn't have a default value")
+
+  2   vendor\laravel\framework\src\Illuminate\Database\MySqlConnection.php:45
+      PDOStatement::execute()
+

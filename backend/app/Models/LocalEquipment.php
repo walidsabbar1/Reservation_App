@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class LocalEquipment extends Model
 {
+    use HasFactory;
 
     /**
      * The table associated with the model.
@@ -29,18 +30,10 @@ class LocalEquipment extends Model
      *
      * @var array
      */
-
-    use HasFactory;
-
-    protected $table = 'local_equipment';
-    
-
     protected $fillable = [
         'local_id',
         'equipment_id',
-        'name'
     ];
-
 
     /**
      * Get the local that owns the equipment.

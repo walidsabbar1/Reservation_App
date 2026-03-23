@@ -420,7 +420,7 @@ export default function Dashboard() {
                   <div key={local.id} className="venue-card">
                     <div className="venue-image-container">
                     <img src={local.images && local.images.length > 0
-    ? `http://127.0.0.1:8000/storage/images/${local.images[0].image_url}`
+    ? `http://127.0.0.1:8000/storage/${local.images[0].image_url}`
     : "/placeholder.svg"}
     alt={local.name}
     className="venue-image"

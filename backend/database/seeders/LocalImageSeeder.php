@@ -16,23 +16,23 @@ class LocalImageSeeder extends Seeder
         DB::table('local_images')->insert([
             [
                 'local_id' => 1,
-                'image_url' => 'images/football.png', // Path relative to public directory
+                'image_url' => 'images/fete.png',
                 'is_primary' => true,
                 'order' => 1,
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
             [
-                'local_id' => 1,
-                'image_url' => 'images/fete.png', // Another image for local 1
+                'local_id' => 2,
+                'image_url' => 'images/football.png',
                 'is_primary' => true,
-                'order' => 2,
+                'order' => 1,
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
             [
-                'local_id' => 2,
-                'image_url' => 'images/conf.png', // Image for local 2
+                'local_id' => 3,
+                'image_url' => 'images/conf.png',
                 'is_primary' => true,
                 'order' => 1,
                 'created_at' => now(),

@@ -19,12 +19,13 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             UserSeeder::class,
-
             AdministrateurSeeder::class,
             CategorySeeder::class,
-             InvoiceSeeder::class,
-
-
+            \Database\Seeders\EquipmentSeeder::class,
+            \Database\Seeders\LocalSeeder::class,
+            \Database\Seeders\LocalEquipmentSeeder::class,
+            \Database\Seeders\LocalImageSeeder::class,
+            \Database\Seeders\FaqSeeder::class,
         ]);
 
     }

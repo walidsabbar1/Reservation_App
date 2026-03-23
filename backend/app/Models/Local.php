@@ -25,16 +25,9 @@ class Local extends Model
     }
 
     public function equipment()
-
     {
-        return $this->belongsToMany(Equipment::class, 'local_equipment')
-                    ->withPivot('name');
+        return $this->belongsToMany(Equipment::class, 'local_equipment');
     }
-
-{
-    return $this->hasMany(LocalEquipment::class);
-}
-
 
     public function reservations()
     {

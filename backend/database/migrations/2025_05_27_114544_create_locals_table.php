@@ -24,7 +24,7 @@ return new class extends Migration
             $table->decimal('latitude', 10, 8);
             $table->decimal('longitude', 10, 8);
             $table->boolean('is_active')->default(true);
-            $table->foreignId('admin_id')->constrained('administrateur');
+            $table->foreignId('admin_id')->references('id_admin')->on('administrateur');
             $table->softDeletes();
             $table->timestamps();
         });

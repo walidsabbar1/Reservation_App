@@ -60,7 +60,7 @@ class LocalSeeder extends Seeder
             [
                 'name' => 'Salle de conférence',
                 'description' => 'Salle de conférence équipée et adaptée aux réunions et événements professionnels.',
-                'category_id' => 2, // Assuming category with ID 2 exists
+                'category_id' => 3, // Assuming category with ID 3 exists
                 'capacity' => 50,
                 'price_per_hour' => 25.00,
                 'price_per_day' => 150.00,
